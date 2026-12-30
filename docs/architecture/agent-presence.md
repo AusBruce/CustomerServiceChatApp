@@ -1,0 +1,31 @@
+# Agent presence and requeue processing
+
+Q8, Q27, Q33, Q37, Q38, Q61, Q75 and Q87 separate connectivity, choice and load. P0 enforces three slots and authenticated delivery. The preference model, five-minute policy, disablement and automated reconciliation below are P1. No automatic rotation or supervisor transfer.
+
+## Three inputs
+
+| Input | Source of truth | Effect |
+| --- | --- | --- |
+| Connectivity | Valid support hub connections across all tabs and independent sessions. Live handles stay in the single serving process. AgentState persists generation, last observed live time and absence deadline. | Offline only when the last valid connection ends. Ignore duplicate disconnects. |
+| Preference | Available by default or Away, persisted per agent | Away prevents new acceptance but existing work continues. Never requeue for Away. |
+| Capacity | Count committed Active slots across the account | Busy at three. Release restores the underlying preference. Neither login nor reconnect creates slots. |
+
+For display derive Offline before Busy, then preference. Eligibility for new P1 work requires Active account, valid session, online, Available and a free slot. Validate in the protected operation, never trust a client flag. A customer leaving has no effect. Disablement overrides connectivity immediately.
+
+## Serialised lifecycle
+
+1. Register each validated connection by session and connection ID. Use a per-agent asynchronous gate around registry transitions and the [database protocol](concurrency-strategy.md). Acquire this local gate before database locks on any path needing both, including disablement. Never await a gate while holding SQL locks. Use immutable snapshots for delivery and reject stale disconnect callbacks by ID and generation.
+2. On last disconnect sample server/database UTC, persist OfflineSince, DueAt = OfflineSince + five minutes and a new generation. Other tabs leaving change neither ownership nor deadline. A repeated callback cannot restart the timer. Logout removes that session’s connections. Expiry and revocation count as loss of those connections.
+3. Reconnect revalidates session and account. Under the agent lock compare the current database time to the recorded deadline **before** adding the first new connection. Strictly earlier clears the deadline and increments generation. Equality or later runs expiry first. Revalidate after the expiry commit. Secondary connections retain the current generation. A stale sweep checks generation, deadline and absence again and does nothing on mismatch.
+4. For expiry, end still-current assignments in ascending case order, preserve original timestamps and transcript, release slots and reset CurrentQueuedAt. Use the deadline as the proposed effective end and queue time for delayed expiry, record actual processing time separately in audit. Validate that the interval existed by that deadline. Clear DueAt once handled and retain offline status. Notify only after commit. A subsequent accept starts a new interval. Disablement uses effective disable time without waiting, subject to already due expiry.
+5. If persistence fails, do not admit new work on uncertain state. Mark the agent for reconciliation, retain the earliest known last-loss time locally, retry the guarded observation and surface health failures. Rebuild registry state from current valid handles after commit failure. Reauthorise every subscription and outbound candidate independently. Abort disabled sockets after commit even if notification fails.
+
+## Execution and recovery
+
+**Propose durable deadlines plus BackgroundService.** Scan indexed DueAt in bounded batches with a fresh scope and cancellation per item. While running, use a short periodic sweep (proposed one second) plus a foreground check before eligibility, case access, capacity changes and any conflicting write. On case access use an owner hint then revalidate. Before serving a queue or dashboard reconcile overdue agents or fail safely. Never let sweep latency confer extra access. No task-per-connection delay as the only clock. A persistent job scheduler would duplicate the deadline index. Re-evaluate an always-on worker or external scheduler for production if exact physical execution during idle periods is required.
+
+**Restarts and stale records.** Persist a live observation on first connect and a bounded periodic heartbeat for connected agents (proposed every 15 seconds). On graceful stop record last disconnect. At exclusive startup there are no surviving local sockets. Keep recorded absences and deadlines intact. If last state was connected without a disconnect, use last durable observation as the proposed crash-time proxy, construct the missing deadline once and reconcile before readiness. Persist a new live observation with both absence fields null on successful return. Interpret LastObservedAt null as never connected, OfflineSince present with DueAt null as already processed, and LastObservedAt present with both absence fields null as last known live. A never-connected or already processed offline row must not acquire a fresh timer. Check active ownership and generation. Heartbeat writes and callbacks must never revive revoked sessions.
+
+**Uncertainty** — an unobserved crash or network partition cannot reveal the exact physical loss instant. A heartbeat proxy can expire early, while transport timeout can detect loss late. Confirm the observation convention with the product owner and measure error under failure. Do not shorten the five minutes after a known last disconnect. Alert on stale heartbeat writes and block conflicting work if the clock is unreliable.
+
+**Scale to zero** — no in-process code executes at zero replicas. Persisted deadlines still elapse. On wake, reconcile before readiness and before admitting a returning agent. A deadline that passed while asleep is effective before any new command. The SQL mutation and alerts occur only on wake. A delayed worker must not replace the deadline with a fresh five-minute grace. Run timed acceptance with exactly one continuously serving replica. Prevent overlapping serving revisions during cutover. Test restart, sleep across deadline, multiple devices and both races in CON-007 and CON-008. See [ADR-008](../adr/ADR-008-presence.md).
