@@ -107,7 +107,7 @@ This is a proposed P1 path. No push to main should act as production approval. [
 | --- | --- | --- |
 | Identity | Register Customer only, bootstrap test staff and first Admin, separate portals, secure login/logout and ownership | Mail verification, recovery, activation, session renewal and revocation, account administration |
 | Cases and agents | Current case, longest-current-wait queue, three slots, exclusive accept, cancel and close | Availability, inbox and history completion, requeue on disablement or grace expiry |
-| Messaging | Atomic intake, immutable human and lifecycle posts, deduplicated send, live hints and reload | Cursor history, visible read state, totals, reconnect and silent-loss repair |
+| Messaging | Atomic intake, immutable human and lifecycle posts, deduplicated send, live hints, bounded reload and direct read-only closure access | History browsing and scroll paging, visible read state, totals, reconnect and silent-loss repair |
 | Operations | Secure local Docker, explicit migrations, logs, errors, core automated evidence | Admin audit, SQL reporting, telemetry, full gates, controlled Azure demonstration and restore |
 
 The [module graph](solution-structure.md) separates data owners. P2 media, guest entry, manual transfers and Delivered receipts, plus P3 managed fan-out, AI, outbox, broker, warehouse and scale-out remain outside the MVP. Staff MFA still gates real production use.

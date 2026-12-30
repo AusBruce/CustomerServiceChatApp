@@ -2,7 +2,7 @@
 
 **Status** — Proposed
 
-**Relevant requirements** — Q13, Q16, Q17, Q34, Q45, Q46, Q47, Q48, Q49, Q50, Q75
+**Relevant requirements** — Q11, Q13, Q15, Q16, Q17, Q18, Q30, Q34, Q45, Q46, Q47, Q48, Q49, Q50, Q75
 
 ## Context
 
@@ -28,6 +28,6 @@ Use standalone lazy features, local Signals and Reactive Forms, scoped query sta
 
 ## Verification approach
 
-Exercise navigation during loads, delayed events after logout, two-tab reads, keyboard use and scroll anchoring.
+Exercise navigation during loads, delayed events after logout, keyboard use and P1 scroll anchoring. In P0 reload a long Closed transcript by direct route as the final assignee without a history list. Deny a former assignee. Test two-tab read gaps and waking after ticket expiry.
 
 [Design detail](../architecture/frontend-architecture.md) · [Decision index](README.md)

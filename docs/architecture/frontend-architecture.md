@@ -36,7 +36,7 @@ All routes below are browser routes. P0 entries grow with P1 functionality. P1-o
 | UI-012 | Customer · profile | /customer/profile | P1 self |
 | UI-013 | Agent · default inbox | /agent/inbox | P0 Agent |
 | UI-014 | Agent · queue | /agent/queue | P0 Agent previews |
-| UI-015 | Agent · chat | /agent/chat/:caseId | P0 assigned, P1 final-assignee history read-only |
+| UI-015 | Agent · chat | /agent/chat/:caseId | P0 current assignment or final assignee on Closed, read-only after closure |
 | UI-016 | Agent · history | /agent/history | P1 Agent |
 | UI-017 | Agent · profile | /agent/profile | P1 self |
 | UI-018 | Admin · overview | /admin | P1 Admin |
@@ -62,6 +62,14 @@ All routes below are browser routes. P0 entries grow with P1 functionality. P1-o
 A session-scoped connection owner registers handlers before start. Abort starts and retries on logout, remove handlers on disposal and ignore late completions from an earlier session generation. Use takeUntilDestroyed or template subscriptions. Route change releases case subscriptions, cancels old reads and resets selection. Logout stops the transport even when reconnecting, clears stores, drafts and cached queries, and navigates to the correct portal. Independent devices retain their own sessions unless disabled. Renew with a single in-flight request. No automatic unsafe retry. [Recovery and read rules](realtime-messaging.md) cover loss, cursor ordering and cross-tab convergence.
 
 Use relative HTTPS paths and Angular XSRF handling. Map 400 field errors into forms, 401 to session recovery or login, 403/404 to access reset, 409 to refresh and reconciliation, 429 to bounded wait and server failure to a safe trace reference. Always release busy indicators. Retain failed text for a manual retry. A session-ending denial takes precedence over draft recovery.
+
+### Access, recovery and transcript navigation
+
+- **Registration** — UI-002 shows one neutral acknowledgement for every accepted submission. No account-specific message, redirect, automatic sign-in or existence probe. Offer the same sign-in path in both cases. Show only account-independent validation errors.
+- **Terminal access** — on closure, UI-010 and UI-015 keep the known case URL, remove write controls and end live participation. Reauthorise both detail and transcript on refresh. Only the owner and final assigned agent retain direct Closed access. On requeue or denial evict former-agent data and reject late responses. UI-011 and UI-016 remain P1 browsing features.
+- **Bounded reload** — P0 shows the latest window with an explicit Earlier action while earlier messages remain. Keep the continuation on failure and allow retry. Never label an incomplete transcript as complete. P1 adds automatic upward-scroll paging with anchor preservation. Neither mode advances read state from the latest fetched sequence.
+- **P1 reading** — track actual visible incoming items for the selected case and interval. Preserve the first unread gap even if a newer page is rendered. Apply the [contiguous cursor protocol](realtime-messaging.md#read-semantics-for-review) and refresh counts on other tabs without treating a background render as a view.
+- **Sleep and expiry** — pause sensitive rendering, socket recovery and writes on wake until the server revalidates the session. Coordinate P1 renewal across tabs and recheck session state before another attempt. Renewing HTTP credentials requires a fresh socket handshake and authorised subscriptions. P0 ticket lapse or P1 renewal denial returns to sign-in. Never replay a pending send automatically.
 
 ## Layout and accessibility
 

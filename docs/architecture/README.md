@@ -41,14 +41,16 @@ Use the original [release checks](../requirements/verification.md) and [suppleme
 | UI and reporting | P0-AC-15, P0-SV-007 | P1-AC-07, P1-AC-08, P1-AC-13, P1-SV-004, P1-SV-005 | Material migration record, all logical routes, accessibility and independent SQL totals |
 | Test and delivery | P0-AC-16, P0-AC-17, P0-SV-009, P0-SV-010 | P1-AC-10, P1-AC-11, P1-AC-12, P1-AC-14, P1-AC-15, P1-AC-16, P1-AC-17, P1-SV-006, P1-SV-007, P1-SV-008 | Reproducible setup, five jobs, browser and load evidence, recovery, costs, retention, traces and alert definitions |
 
+**Access and retrieval boundary.** P0 permits direct read-only Closed access for the owning customer and final assigned agent, with bounded retrieval of all earlier messages. The proposed 30-row cap is an implementation choice. P1 adds history browsing, automatic upward-scroll pagination and read tracking. See [API contracts](api-contracts.md) and [session clocks](authentication-authorisation.md#ticket-and-session-clocks).
+
 ## Product confirmations before affected implementation
 
 No irreconcilable baseline conflict was found. The following choices have observable consequences. Confirm them without silently changing scope.
 
 | Boundary | Proposed interpretation | Consequence or alternative |
 | --- | --- | --- |
-| Q15–Q18, Q38, terminal history | Advance through contiguous viewed incoming messages. Scope agent reads by assignment with preceding waiting backlog. Freeze terminal transcript content and allow customer read metadata. | Decide how to treat unseen earlier pages, earlier agent backlog and terminal unread counts. Individual non-contiguous reads would need additional receipt data. |
-| Q26–Q28 | Use a renewable 15-minute cookie inside the seven-day customer or eight-hour staff ceiling, 30-minute staff idle bound. Require verified customer email for P1 sign-in. | Confirm lapse versus renewal, qualifying activity, existing-user transition and verification resend. Short ticket expiry may force earlier sign-in. |
+| Q15–Q18, Q38, terminal history | Advance only through contiguous viewed incoming messages, delaying later receipts across gaps. Scope agent reads by assignment with preceding waiting backlog. Freeze terminal transcript content and allow customer read metadata. | Confirm the delay, earlier agent backlog and terminal unread counts. Individual non-contiguous reads would need additional receipt data. |
+| Q26–Q28 | Propose 15-minute access tickets and separate P1 renewal authority inside the seven-day customer or eight-hour staff ceiling with a 30-minute staff idle bound. Require verified customer email for P1 sign-in. | Confirm renewal after ticket lapse or sleep, qualifying activity, existing-user transition and verification resend. |
 | Q38, Q87 | A known loss starts an exact five-minute interval. Use last durable observation only for unobserved process death. Attribute delayed expiry to its deadline. | Confirm approximation, reporting timestamps and wake behaviour. Physical execution at zero replicas requires external scheduling or an always-running host. |
 | Q42, Q14 | Count user-visible characters consistently for first messages and reference bounds. Use one stable ID per intent. | Confirm counting convention, later message limits and replay expectations after retention expiry. No approved later-message maximum is inferred. |
 | Q52–Q59, Q62, Q78 | Use the marked cohorts in [reporting](reporting-architecture.md), including creation-based first-response samples and closure-based duration. | A different time anchor changes totals. Confirm rolling presets, historical filters and presentation of incomplete retention windows. |

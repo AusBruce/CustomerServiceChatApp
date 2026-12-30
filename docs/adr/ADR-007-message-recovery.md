@@ -2,7 +2,7 @@
 
 **Status** — Proposed
 
-**Relevant requirements** — Q13, Q14, Q15, Q16, Q17, Q18, Q20, Q74
+**Relevant requirements** — Q9, Q13, Q14, Q15, Q16, Q17, Q18, Q20, Q74
 
 ## Context
 
@@ -16,7 +16,7 @@ Append by identity, per-case serialised sequence plus reconciliation or transact
 
 ## Recommended decision
 
-Use unique author-scoped logical IDs, server receipts, transactional per-case sequences and periodic P1 catch-up. Prefer monotone participant cursors subject to read semantics review.
+Use unique author-scoped logical IDs, server receipts, transactional per-case sequences and periodic P1 catch-up. Bound P0 transcript pages with explicit access to earlier rows. Propose P1 contiguous viewed prefixes that never skip unseen incoming messages.
 
 **Rationale** — One case lock orders both durable rows and the published head. Durable state can repair a missed hint.
 
@@ -24,10 +24,10 @@ Use unique author-scoped logical IDs, server receipts, transactional per-case se
 
 - **Positive** — Bounded reads and safe retry after ambiguous completion.
 - **Negative** — Hot conversations serialise and periodic refresh costs requests.
-- **Risks** — Cursor gaps can overstate reads. Delivery after process failure can lag until reconciliation.
+- **Risks** — A single cursor delays later receipts while older incoming messages remain unseen. Independent out-of-order reads require a different model and product approval. Delivery after process failure can lag until reconciliation.
 
 ## Verification approach
 
-Submit one logical ID 100 times, pause a writer, drop acknowledgements and test visible reads across assignment changes.
+Submit one logical ID 100 times, pause a writer, drop acknowledgements and traverse a long P0 transcript while new messages arrive. In P1 load the latest page first, leave an earlier incoming gap and verify no false Read or counter reduction. Fill the gap across tabs and repeat with revoked access.
 
 [Design detail](../architecture/realtime-messaging.md) · [Decision index](README.md)
