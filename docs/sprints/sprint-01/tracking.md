@@ -1,0 +1,38 @@
+# Sprint 1 tracking
+
+[Plan](plan.md) · [Live sprint](https://github.com/users/AusBruce/projects/2/views/8) · [Metric rules](../metrics.md)
+
+**Original commitment** — CS-008 (3), CS-009 (2), CS-015 (2). Keep this list unchanged. CS-007 is excluded.
+
+## Current scope
+
+| Implementation | Points | Status | Implementation PR | Verification evidence |
+| --- | ---: | --- | --- | --- |
+| [CS-008](https://github.com/AusBruce/CustomerServiceChatApp/issues/24) | 3 | Ready | — | — |
+| [CS-009](https://github.com/AusBruce/CustomerServiceChatApp/issues/25) | 2 | Ready | — | — |
+| [CS-015](https://github.com/AusBruce/CustomerServiceChatApp/issues/26) | 2 | Ready | — | — |
+
+| Original | Added | Removed | Current | Completed | Remaining |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 7 | 0 | 0 | 7 | 0 | 7 |
+
+At planning, zero tickets are active, blocked or complete. The goal is pending. Carry-over, review findings, rework, cycle times, actual elapsed time and historical velocity have no observations yet. A dash means no record. This snapshot contains no implementation evidence.
+
+## Status transitions
+
+Append a row per change, in order. Include timestamp with offset and link the decision or proof. Include the implementation PR URL for In Review and Done. Update the current row and live Project together.
+
+| Ticket | From | To | Time and evidence |
+| --- | --- | --- | --- |
+
+## Scope changes
+
+| When | Ticket | Add or remove | Points | Reason and approval | Revised total |
+| --- | --- | --- | ---: | --- | ---: |
+
+## Blockers
+
+| Raised | Ticket | Impediment and preserved work | Next action and owner decision | Resolution |
+| --- | --- | --- | --- | --- |
+
+At review reconcile scope, statuses and merged evidence before using the [review](review.md) and [retrospective](retrospective.md).
