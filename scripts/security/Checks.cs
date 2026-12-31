@@ -70,4 +70,5 @@ var seed = StartupSettings.Validate(config, true);
 Check(seed is not null && seed.MemberPassword == config[member] && seed.AdminPassword == config[admin]);
 config[enabled] = "false";
 Check(StartupSettings.Validate(config, true) is null);
+await StartupChecks.Run(seed!);
 Console.WriteLine("Configuration checks passed.");

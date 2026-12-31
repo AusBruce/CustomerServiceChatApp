@@ -39,27 +39,19 @@ app.MapFallbackToController("Index", "Fallback");
 
 using var scope = app.Services.CreateScope();
 var services = scope.ServiceProvider;
-try
+return await StartupGate.RunAsync(InitialiseDatabase, seed, Provision, () => app.Run(),
+    message => app.Logger.LogError("{StartupFailure}", message));
+
+async Task InitialiseDatabase()
 {
     var context = services.GetRequiredService<DataContext>();
-
-    var userManager = services.GetRequiredService<UserManager<AppUser>>();
-
-    var roleManager = services.GetRequiredService<RoleManager<AppRole>>();
-
     await context.Database.MigrateAsync();
 
     await context.Database.ExecuteSqlRawAsync("DELETE FROM [Connections]");
     
     // await context.Database.ExecuteSqlRawAsync("DELETE FROM \"Connections\"");
-
-    if (seed is not null)
-        await Seed.SeedUsers(userManager, roleManager, seed);
-}
-catch (Exception)
-{
-    var logger = services.GetRequiredService<ILogger<Program>>();
-    logger.LogError("Database initialisation failed. Check configuration and database availability.");
 }
 
-app.Run();
+Task Provision(DevelopmentSeed settings) => Seed.SeedUsers(
+    services.GetRequiredService<UserManager<AppUser>>(),
+    services.GetRequiredService<RoleManager<AppRole>>(), settings);

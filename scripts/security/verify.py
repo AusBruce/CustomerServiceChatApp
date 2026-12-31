@@ -17,7 +17,7 @@ def run(*args, **kwargs):
     result = subprocess.run(args, capture_output=True, **kwargs)
     if result.returncode:
         # Never forward raw diagnostics or expanded configuration.
-        codes = set(re.findall(rb"\b(?:NU|CS|NETSDK|MSB)\d{4}\b", result.stdout + result.stderr))
+        codes = set(re.findall(rb"\b(?:(?:NU|CS|NETSDK|MSB)\d{4}|SEC-01[1-6])\b", result.stdout + result.stderr))
         raise SystemExit(f"{args[0]} {args[1]} failed ({result.returncode}): {sorted(codes)}")
     return result.stdout
 
@@ -29,6 +29,14 @@ def scan(root, files):
         "URL credentials": rb"""https?://[^/\s:@"']+:[^/\s@"']+@""",
         "token": rb"(?:gh[pousr]_|github_pat_|AKIA|Bearer +eyJ)[A-Za-z0-9._-]{16,}",
         "literal": rb"""(?:password|pwd|api_?key|api_?secret|tokenkey|client_secret)["']?\s*[:=]\s*["'][^"'\n]+["']""",
+    }
+    variable = "MSSQL_SA_PASSWORD"
+    compose_line = f'{variable}: "${{{variable}:?Set {variable} locally}}"'
+    selector = ("const pw = select('pass', login ? 'Password' "
+                ": 'New password', ['Demo password', 'Incorrect entry']);")
+    exceptions = {
+        "docker-compose.yml": compose_line.encode(),
+        "prototype/customer-service/scripts/account.js": selector.encode(),
     }
     for name in files:
         path = root / name
@@ -42,24 +50,26 @@ def scan(root, files):
                 require(not any(value.values()) if isinstance(value, dict) else not value, name + " " + section)
         for category, pattern in patterns.items():
             for hit in re.finditer(pattern, data, re.I):
-                if category == "literal" and name == "docker-compose.yml" and b"MSSQL_SA_PASSWORD:?" in hit[0]:
-                    continue
-                if category == "literal" and name == "prototype/customer-service/scripts/account.js":
-                    print("Manual review: simulation field in", name)
-                    continue
+                if category == "literal" and name in exceptions:
+                    start = data.rfind(b"\n", 0, hit.start()) + 1
+                    line = data[start:].partition(b"\n")[0]
+                    if line.strip() == exceptions[name] and hit.end() <= start + len(line):
+                        print("Reviewed non-credential expression in", name)
+                        continue
                 raise SystemExit(f"Review {name} ({category})")
 
     def read(name):
         return (root / name).read_text()
 
-    variable = "MSSQL_SA_PASSWORD"
     require(read(".env.example").strip() == variable + "=", "empty Compose template")
-    require(f'{variable}: "${{{variable}:?' in read("docker-compose.yml"), "Compose guard")
+    require(compose_line in read("docker-compose.yml"), "Compose guard")
     program = read("API/Program.cs")
     check = program.index("StartupSettings.Validate(")
     for operation in ("AddApplicationServices(", "AddIdentityServices(", "MigrateAsync(", "Seed.SeedUsers("):
         require(check < program.index(operation), "startup order")
-    require(re.search(r"if \(seed is not null\)\s+await Seed.SeedUsers", program), "seed opt-in")
+    require("return await StartupGate.RunAsync(InitialiseDatabase, seed, Provision, () => app.Run()," in program,
+            "startup gate")
+    require(re.search(r"if \(seed is not null\)\s+await provision\(seed\)", read("API/StartupGate.cs")), "seed opt-in")
     seed = read("API/Data/Seed.cs")
     require(re.findall(r"userManager\.CreateAsync\(([^)]+)\)", seed) ==
             ["user, seed.MemberPassword", "admin, seed.AdminPassword"], "external seed credentials")
@@ -101,8 +111,15 @@ def build(root, env):
     run("dotnet", "restore", project, "--configfile", "offline.config", cwd=root, env=env)
     log = run("dotnet", "build", project, "-c", "Release", "--no-restore", cwd=root, env=env)
     print("SEC-010: Release build passed, warning codes", sorted(set(re.findall(rb"warning (\w+\d{4})", log))))
-    output = run("dotnet", "scripts/security/bin/Release/net8.0/Checks.dll", cwd=root, env=env)
+    # Seed reads a relative file. Only supply a single disposable synthetic member.
+    fixture = root / "fixture"
+    (fixture / "Data").mkdir(parents=True)
+    (fixture / "Data/UserSeedData.json").write_text(json.dumps([
+        dict(UserName="fixture", KnownAs="Fixture", Gender="", City="", Country="")
+    ]))
+    output = run("dotnet", "../scripts/security/bin/Release/net8.0/Checks.dll", cwd=fixture, env=env)
     require(output.strip() == b"Configuration checks passed.", "unexpected check output")
+    print("SEC-011 through SEC-016: startup and seed regression checks passed")
     print("SEC-002/006/009: isolated startup, opt-in and sanitised errors passed")
 
 

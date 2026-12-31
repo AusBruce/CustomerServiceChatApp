@@ -15,7 +15,15 @@ Use process environment variables or [ASP.NET Core User Secrets](https://learn.m
 | `DevelopmentSeed:AdminPassword` | Omit to skip the privileged account. Supply a distinct password meeting the same checks only when explicitly authorising the legacy development administrator. |
 | `CloudinarySettings:CloudName`, `CloudinarySettings:ApiKey`, `CloudinarySettings:ApiSecret` | Optional for unrelated operations. Supply all three privately only for authorised photo operations. |
 
-Invalid mandatory settings stop startup before service registration, migration or seeding. Errors identify the key and omit the input. Validation checks structure, not credentials or connectivity. Existing user stores skip fixture creation. Development members share the supplied fixture password within the disposable dataset. Disable seeding and remove seed settings after use. Changing a setting cannot change existing accounts.
+Invalid mandatory settings stop startup before service registration, migration or seeding. Errors identify the key and omit the input. Validation checks structure, not credentials or connectivity. A failure during migration, connection cleanup or requested seeding stops startup with exit code 1 before the API serves requests.
+
+## One-time development fixtures
+
+Only enable seeding for a fresh, explicitly authorised disposable database with exclusive access. Development members share the supplied fixture password within that dataset. The administrator requires a separate explicit input. After a confirmed successful setup, disable seeding and remove seed settings before restarting. Changing a setting cannot change existing accounts.
+
+With seeding enabled, **any existing user stops startup**, including after a successful previous run. Matching role names with canonical normalisation and no claims can be reused in an empty user store. Unexpected role configuration stops the attempt. These checks do not establish database provenance.
+
+If provisioning fails, assume partial writes. Stop using the affected fixture. Never disable seeding just to bypass a failed setup, grant missing roles, reset passwords or delete data. Preserve the existing store for owner review. Correct the underlying setup and target a separate, newly authorised disposable database with fresh local inputs. Verify the result before reuse. The normal seed-disabled path skips all fixture checks and account writes. Legacy migrations and connection cleanup still run.
 
 ## Compose
 

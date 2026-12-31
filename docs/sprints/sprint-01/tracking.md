@@ -8,7 +8,7 @@
 
 | Implementation | Points | Status | Implementation PR | Verification evidence |
 | --- | ---: | --- | --- | --- |
-| [CS-008](https://github.com/AusBruce/CustomerServiceChatApp/issues/24) | 3 | In Review | [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) | [Repository safety checks](../../security/repository-safety.md) |
+| [CS-008](https://github.com/AusBruce/CustomerServiceChatApp/issues/24) | 3 | In Progress | [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) | [Repository safety checks](../../security/repository-safety.md) |
 | [CS-009](https://github.com/AusBruce/CustomerServiceChatApp/issues/25) | 2 | Ready | — | — |
 | [CS-015](https://github.com/AusBruce/CustomerServiceChatApp/issues/26) | 2 | Ready | — | — |
 
@@ -16,7 +16,7 @@
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 7 | 0 | 0 | 7 | 0 | 7 |
 
-At planning, zero tickets are active, blocked or complete. The goal is pending. Carry-over, review findings, rework, cycle times, actual elapsed time and historical velocity have no observations yet. A dash means no record. CS-008 is in independent review. Owner disposition remains outstanding. Keep affected trust out of use. No points have been earned.
+The goal is pending. CS-008 is addressing two independent review findings in one revision. Owner disposition remains outstanding. Keep affected trust out of use. No points have been earned.
 
 ## Status transitions
 
@@ -26,6 +26,7 @@ Append a row per change, in order. Include timestamp with offset and link the de
 | --- | --- | --- | --- |
 | CS-008 | Ready | In Progress | 2026-12-31T22:02:50+11:00 · [Issue #24](https://github.com/AusBruce/CustomerServiceChatApp/issues/24) selected and Project status verified. |
 | CS-008 | In Progress | In Review | 2026-12-31T22:15:11+11:00 · [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) open and Project status verified. |
+| CS-008 | In Review | In Progress | 2026-12-31T22:35:17+11:00 · [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) revision requested for startup failure and seed integrity. |
 
 ## Scope changes
 
