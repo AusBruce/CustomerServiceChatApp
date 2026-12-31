@@ -41,3 +41,14 @@ Keep release labels `release:P0` through `release:P3` for repository search outs
 2. Render the local definitions first. Create only missing parents, then children in dependency order, storing returned URLs after each batch. Restore missing parent and prerequisite links only within this set.
 3. Compare Project membership by Issue URL. Fill missing fields using live option IDs. Do not reset subsequent delivery activity from the initial snapshot.
 4. Re-read Issues and Project items, including native relationships, and compare against the expected [publication report](publication-report.md). Check rate limits and resume from inventory if interrupted. The repository includes no credential-bearing or automatic publisher.
+
+## Stable documentation and revision policy
+
+Issue bodies use the default branch for repository documents. The revised catalogue validates target paths in the proposed tree. The new backlog documents are pending merge. After PR #109 merges, open the Ready link on [CS-007](https://github.com/AusBruce/CustomerServiceChatApp/issues/21) and the shared Done link on an existing and a new implementation Issue. Confirm both default-branch paths independently using read-only requests.
+
+```sh
+gh api 'repos/AusBruce/CustomerServiceChatApp/contents/docs/backlog/definition-of-ready.md?ref=main' --jq .path
+gh api 'repos/AusBruce/CustomerServiceChatApp/contents/docs/backlog/definition-of-done.md?ref=main' --jq .path
+```
+
+For a revision, compare the current body with the last published definition before applying its replacement. Skip changes already present. Stop on unrelated edits and preserve live metadata. Resolve new Issue URLs from creation responses. Update only changed estimates, fields and direct blockers. The [read-only comparator](reconcile.py) checks all six status options, saved views, membership, labels, Issue links and field values. It never publishes changes.

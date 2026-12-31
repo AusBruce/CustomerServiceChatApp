@@ -83,3 +83,41 @@ Prefer exercising the first P0 release candidate before combining changes in the
 | CS-091 | Written environment, cost and shutdown authority for the future staging exercise. D8 limits current work to local planning. |
 
 The [presence design](../architecture/agent-presence.md) must reconcile overdue transitions before conflicting work after wake. A stopped replica cannot physically run a timer. D4 fixes the known deadline and the last-observation approximation. [Deployment planning](../architecture/observability-deployment.md) keeps timed acceptance on one running replica and separates forecasts from billing evidence.
+
+## Separate P1 evidence gates
+
+Arrows show selected hard prerequisites. See [all predecessors](product-backlog.md) for the omitted feature and infrastructure inputs.
+
+```mermaid
+flowchart TD
+  B["082 Browser matrix"] --> A["093 Automated accessibility"]
+  B --> M["094 Manual accessibility"]
+  B --> W["087 Web performance"]
+  A --> J["084 CI jobs"]
+  F["085 Synthetic workloads"] --> H["086 HTTP"]
+  F --> S["095 SignalR"]
+  H --> I["096 Integrated qualification"]
+  S --> I
+  B --> I
+  J --> D["091 Authorised staging"]
+  M --> D
+  W --> D
+  I --> D
+  D --> C["097 Cost and shutdown"]
+  D --> R["092 Release evidence"]
+  C --> R
+```
+
+- **Browser and access.** CS-082 supplies reusable route fixtures and layout evidence for P1-AC-08. CS-093 and CS-094 can proceed independently from those fixtures. The CI job needs automated checks. Staging also requires manual results. P1-AC-13 needs both, with no unresolved critical barriers. Distinguish unavailable devices from tested devices. Q49 remains the P0 component foundation, inherited by P1 without adding another increment.
+- **Performance.** CS-086 and CS-095 share CS-085 data. CS-096 coordinates both with browser observations inside the approved workload. Count sends and connections once. It inherits the HTTP prerequisite formerly linked directly to CS-091. CS-087 retains the separate Q72 gate. Review all measurements against [P1 performance conditions](../releases/release-quality-gates.md).
+- **Deployment.** CS-091 stays Blocked pending authorisation. Begin shutdown as soon as smoke checks finish, including failure paths. CS-097 verifies cleanup immediately and reconciles delayed billing separately. CS-092 requires direct evidence from both. Neither a forecast nor the warning threshold establishes actual cost.
+
+## Tickets retained as one PR each
+
+| Ticket | Review boundary | Reuse and evidence |
+| --- | --- | --- |
+| CS-011 | One legacy backend characterisation suite with combined baseline reporting | CS-010 supplies the environment, CS-013 safe startup and CS-014 the repaired Angular harness. Run the existing client checks and publish separate coverage results. |
+| CS-066 | One vertical slice for complete, read-only Admin audit search | CS-053 owns persistence. Reuse lifecycle, directory, requeue and transcript writers. Connect only outstanding login, assignment and terminal events and reconcile Q63 exactly once per action, including failure paths. |
+| CS-081 | One Playwright integration change for multi-session coordination | Reuse E2E-001 from CS-055, E2E-002–008 and E2E-015 smoke steps from CS-050 and E2E-013 access checks. Extend only missing browser coordination for E2E-009–012 and E2E-016. CS-063 supplies the disablement UI. CS-084 combines these results with reporting’s E2E-014. |
+
+These are planned reuse boundaries. Each ticket must inspect its predecessors’ delivered evidence before adding tests. None implies that the production journeys have passed.

@@ -33,4 +33,12 @@ python3 -B docs/backlog/backlog.py
 
 The first command regenerates only the Epic catalogue, product backlog, estimates and traceability. The second validates without writing. Neither contacts GitHub. To inspect an Issue draft locally, run `cd docs/backlog` and `python3 -B -c 'import backlog as b; print(b.records["CS-034"][1])'`. Review changes before reconciling with GitHub. Never replace live discussions, state or unrelated edits from a snapshot.
 
-To compare the initial publication with GitHub using an authenticated CLI with repository and Project read access, run `python3 -B docs/backlog/reconcile.py` from the repository root. This [read-only check](reconcile.py) detects changes to the handoff snapshot. After delivery begins, inspect drift before deciding whether a difference is expected. No remote state is restored automatically.
+To compare the revised publication with GitHub using an authenticated CLI with repository and Project read access, run `python3 -B docs/backlog/reconcile.py` from the repository root. This [read-only check](reconcile.py) detects changes to the handoff snapshot. After delivery begins, inspect drift before deciding whether a difference is expected. No remote state is restored automatically.
+
+## Revision and link checks
+
+The [review boundaries](dependencies.md) separate browser automation, accessibility, performance qualification and staging costs. The [publication report](publication-report.md) compares the reviewed snapshot with this revision. Existing Issue identities remain stable.
+
+Use `python3 -B docs/backlog/backlog.py --draft` before assigning new GitHub URLs. This validates the candidate graph, draft structure and repository documentation paths in memory. It permits missing mappings and skips the generated-file comparison. After recording returned URLs, run the render and validation commands above and the read-only reconciliation.
+
+Issue links now target `main`. Until PR #109 merges, use the [Ready](definition-of-ready.md) and [Done](definition-of-done.md) files in this tree. Verify both live default-branch destinations after merge as described in [GitHub conventions](github-project.md).

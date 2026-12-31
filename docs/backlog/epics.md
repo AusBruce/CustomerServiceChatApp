@@ -380,12 +380,16 @@ Prove candidate behaviour with reproducible synthetic tests.
 - [CS-050](https://github.com/AusBruce/CustomerServiceChatApp/issues/80) · P0 · Automate the two-participant walking skeleton
 - [CS-080](https://github.com/AusBruce/CustomerServiceChatApp/issues/90) · P1 · Run all eight races against independent SQL sessions
 - [CS-081](https://github.com/AusBruce/CustomerServiceChatApp/issues/91) · P1 · Extend smoke journeys to multi-session recovery
-- [CS-082](https://github.com/AusBruce/CustomerServiceChatApp/issues/98) · P1 · Verify all 26 views across engines and access modes
+- [CS-082](https://github.com/AusBruce/CustomerServiceChatApp/issues/98) · P1 · Automate cross-browser layout parity for all 26 views
 - [CS-083](https://github.com/AusBruce/CustomerServiceChatApp/issues/101) · P1 · Enforce critical-rule, dependency and coverage checks
 - [CS-084](https://github.com/AusBruce/CustomerServiceChatApp/issues/104) · P1 · Complete five verification jobs and catalogue reporting
 - [CS-085](https://github.com/AusBruce/CustomerServiceChatApp/issues/94) · P1 · Build repeatable workload fixtures
-- [CS-086](https://github.com/AusBruce/CustomerServiceChatApp/issues/100) · P1 · Measure warm API and live delivery percentiles
+- [CS-086](https://github.com/AusBruce/CustomerServiceChatApp/issues/100) · P1 · Measure warm HTTP API performance with k6
 - [CS-087](https://github.com/AusBruce/CustomerServiceChatApp/issues/102) · P1 · Measure client readiness and bundle budgets
+- [CS-093](https://github.com/AusBruce/CustomerServiceChatApp/issues/110) · P1 · Automate accessibility and keyboard regressions
+- [CS-094](https://github.com/AusBruce/CustomerServiceChatApp/issues/111) · P1 · Review WCAG 2.2 AA and physical device behaviour
+- [CS-095](https://github.com/AusBruce/CustomerServiceChatApp/issues/112) · P1 · Load-test concurrent SignalR delivery and recovery
+- [CS-096](https://github.com/AusBruce/CustomerServiceChatApp/issues/113) · P1 · Qualify integrated API and browser delivery performance
 
 ### Exclusions
 
@@ -397,11 +401,11 @@ P0 / P1
 
 ### Requirements and architecture
 
-ADR-001 · Q46 · Q47 · Q48 · Q50 · Q68 · Q69 · Q70 · Q71 · Q72 · Q77 · Q81 · Q82 · Q83 · Q84 · Q85
+ADR-001 · Q17 · Q46 · Q47 · Q48 · Q50 · Q68 · Q69 · Q70 · Q71 · Q72 · Q74 · Q75 · Q77 · Q81 · Q82 · Q83 · Q84 · Q85
 
 ### External prerequisites by child
 
-[CS-012](https://github.com/AusBruce/CustomerServiceChatApp/issues/33), [CS-049](https://github.com/AusBruce/CustomerServiceChatApp/issues/75), [CS-060](https://github.com/AusBruce/CustomerServiceChatApp/issues/77), [CS-062](https://github.com/AusBruce/CustomerServiceChatApp/issues/78), [CS-066](https://github.com/AusBruce/CustomerServiceChatApp/issues/86), [CS-070](https://github.com/AusBruce/CustomerServiceChatApp/issues/87), [CS-071](https://github.com/AusBruce/CustomerServiceChatApp/issues/81), [CS-072](https://github.com/AusBruce/CustomerServiceChatApp/issues/82), [CS-074](https://github.com/AusBruce/CustomerServiceChatApp/issues/92), [CS-076](https://github.com/AusBruce/CustomerServiceChatApp/issues/95), [CS-077](https://github.com/AusBruce/CustomerServiceChatApp/issues/96), [CS-078](https://github.com/AusBruce/CustomerServiceChatApp/issues/97). Apply only the blockers named on each child.
+[CS-012](https://github.com/AusBruce/CustomerServiceChatApp/issues/33), [CS-049](https://github.com/AusBruce/CustomerServiceChatApp/issues/75), [CS-060](https://github.com/AusBruce/CustomerServiceChatApp/issues/77), [CS-062](https://github.com/AusBruce/CustomerServiceChatApp/issues/78), [CS-063](https://github.com/AusBruce/CustomerServiceChatApp/issues/83), [CS-066](https://github.com/AusBruce/CustomerServiceChatApp/issues/86), [CS-070](https://github.com/AusBruce/CustomerServiceChatApp/issues/87), [CS-071](https://github.com/AusBruce/CustomerServiceChatApp/issues/81), [CS-072](https://github.com/AusBruce/CustomerServiceChatApp/issues/82), [CS-074](https://github.com/AusBruce/CustomerServiceChatApp/issues/92), [CS-076](https://github.com/AusBruce/CustomerServiceChatApp/issues/95), [CS-077](https://github.com/AusBruce/CustomerServiceChatApp/issues/96), [CS-078](https://github.com/AusBruce/CustomerServiceChatApp/issues/97). Apply only the blockers named on each child.
 
 ## [EPIC-15](https://github.com/AusBruce/CustomerServiceChatApp/issues/20) · Deployment and Release Readiness
 
@@ -413,8 +417,9 @@ Demonstrate reversible delivery and measure actual operating cost under separate
 - [CS-088](https://github.com/AusBruce/CustomerServiceChatApp/issues/103) · P1 · Package one immutable local web image
 - [CS-089](https://github.com/AusBruce/CustomerServiceChatApp/issues/105) · P1 · Describe the Australia East demo in Bicep
 - [CS-090](https://github.com/AusBruce/CustomerServiceChatApp/issues/106) · P1 · Rehearse isolated migration, restore and rollback
-- [CS-091](https://github.com/AusBruce/CustomerServiceChatApp/issues/107) · P1 · Rebuild and measure the authorised Azure demonstration
+- [CS-091](https://github.com/AusBruce/CustomerServiceChatApp/issues/107) · P1 · Deploy and smoke-test authorised Azure staging
 - [CS-092](https://github.com/AusBruce/CustomerServiceChatApp/issues/108) · P1 · Index MVP evidence and remaining release decisions
+- [CS-097](https://github.com/AusBruce/CustomerServiceChatApp/issues/114) · P1 · Validate Azure costs and verify shutdown
 
 ### Exclusions
 
@@ -430,4 +435,4 @@ ADR-011 · Q76 · Q85 · Q86 · Q87 · Q88 · Q90
 
 ### External prerequisites by child
 
-[CS-051](https://github.com/AusBruce/CustomerServiceChatApp/issues/85), [CS-073](https://github.com/AusBruce/CustomerServiceChatApp/issues/89), [CS-079](https://github.com/AusBruce/CustomerServiceChatApp/issues/99), [CS-084](https://github.com/AusBruce/CustomerServiceChatApp/issues/104), [CS-086](https://github.com/AusBruce/CustomerServiceChatApp/issues/100), [CS-087](https://github.com/AusBruce/CustomerServiceChatApp/issues/102). Apply only the blockers named on each child.
+[CS-051](https://github.com/AusBruce/CustomerServiceChatApp/issues/85), [CS-073](https://github.com/AusBruce/CustomerServiceChatApp/issues/89), [CS-079](https://github.com/AusBruce/CustomerServiceChatApp/issues/99), [CS-084](https://github.com/AusBruce/CustomerServiceChatApp/issues/104), [CS-087](https://github.com/AusBruce/CustomerServiceChatApp/issues/102), [CS-094](https://github.com/AusBruce/CustomerServiceChatApp/issues/111), [CS-096](https://github.com/AusBruce/CustomerServiceChatApp/issues/113). Apply only the blockers named on each child.

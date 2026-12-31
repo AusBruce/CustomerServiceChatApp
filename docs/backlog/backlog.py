@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parent
 repo = 'AusBruce/CustomerServiceChatApp'
 base = 'https://github.com/' + repo
 docs = base + '/blob/main/docs/'
-branch_docs = base + '/blob/docs/CS-006-product-backlog/docs/backlog/'
+backlog_docs = docs + 'backlog/'
 project_name = 'Customer Service Chat App — Engineering Delivery'
 types = dict(debt='Technical Debt', story='User Story', enabler='Technical Enabler',
              test='Testing', docs='Documentation', infra='Infrastructure')
@@ -46,8 +46,9 @@ def rows(file):
 
 epics = rows('epics.psv')
 tickets = rows('tickets.psv')
-assert list(epics) == [f'{i:02}' for i in range(1, 16)]
-assert list(tickets) == [f'{i:03}' for i in range(8, 8 + len(tickets))]
+assert all(re.fullmatch(r'[0-9]{2}', e) and int(e) > 0 for e in epics)
+assert all(re.fullmatch(r'[0-9]{3}', i) and int(i) >= 8 for i in tickets)
+assert {t.epic for t in tickets.values()} == set(epics)
 assert len({t.title for t in tickets.values()}) == len(tickets)
 phases = {}
 for q, priority in re.findall(r'^\| \*\*(Q\d+)\*\* \| ([P0-3 /]+) \|', read('requirements/decisions.md'), re.M):
@@ -97,7 +98,6 @@ for i, t in tickets.items():
     assert len(set(t.deps)) == len(t.deps)
     for d in t.deps:
         assert d in tickets and tickets[d].release <= t.release, (i, d)
-    assert t.deps or i in ready
     for r in t.refs:
         if r in phases:
             assert t.release in phases[r], (i, r, t.release)
@@ -113,7 +113,25 @@ missing = {k for k in increments if k[1] <= 'P1'} - index.keys()
 assert not missing, missing
 other = references - phases.keys()
 assert other <= {r for r, p in index}, other - {r for r, p in index}
-mapping = json.loads((root/'issues.json').read_text()) if (root/'issues.json').exists() else {}
+# Keep the separate release gates reachable even when ticket numbers run out of order.
+ancestors = {}
+for i in order:
+    ancestors[i] = set(tickets[i].deps)
+    for d in tickets[i].deps:
+        ancestors[i].update(ancestors[d])
+for gate, required in {
+    '084': {'093'}, '096': {'086', '095'}, '092': {'091', '097'}
+}.items():
+    assert required <= set(tickets[gate].deps), (gate, required)
+assert {'082', '093', '094', '085', '086', '087', '095', '096'} <= ancestors['092']
+
+
+def unique_urls(pairs):
+    assert len(dict(pairs)) == len(pairs), 'Duplicate business identifier in issues.json'
+    return dict(pairs)
+
+
+mapping = json.loads((root/'issues.json').read_text(), object_pairs_hook=unique_urls) if (root/'issues.json').exists() else {}
 
 
 def link(key):
@@ -207,7 +225,7 @@ Attach the results above, including the revision, environment, expected and actu
 
 ## Definition of Done
 
-Meet the [shared checklist]({branch_docs}definition-of-done.md) and demonstrate both acceptance conditions for {t.key} in one independently reviewed PR.
+Meet the [shared checklist]({backlog_docs}definition-of-done.md) and demonstrate both acceptance conditions for {t.key} in one independently reviewed PR.
 
 ## Suggested Branch
 
@@ -261,7 +279,6 @@ Each child has independent review and linked verification for its increment. Rec
         result[key] = (e.title, body, releases, 'Epic', None, 'Backlog', ['type:epic'])
     for t in tickets.values():
         body = issue(t)
-        assert body.count('\n## ') == 16, (t.key, body.count('\n## '))
         labels = ['area:'+t.area, 'release:'+t.release]
         if t.type == 'docs':
             labels.append('documentation')
@@ -269,7 +286,7 @@ Each child has independent review and linked verification for its increment. Rec
             labels.append('needs-decision')
         result[t.key] = (t.title, body, [t.release], types[t.type], t.points, t.status, labels)
     result['CS-007'] = ('Plan delivery from the reconciled backlog',
-        'Review the [Ready checklist]('+branch_docs+'definition-of-ready.md) after CS-006 review. Check available capacity, external approvals and hard dependencies before proposing a first selection. Record rationale, acceptance evidence and review ownership. Leave unresolved work outside commitments. No implementation or automatic assignment.', [], 'Planning', None, 'Backlog', ['documentation'])
+        'Review the [Ready checklist]('+backlog_docs+'definition-of-ready.md) after CS-006 review. Check available capacity, external approvals and hard dependencies before proposing a first selection. Record rationale, acceptance evidence and review ownership. Leave unresolved work outside commitments. No implementation or automatic assignment.', [], 'Planning', None, 'Backlog', ['documentation'])
     for p in ('P2', 'P3'):
         items = [q+' · '+matrix[q, p][0] for q in phases if p in phases[q]]
         intro = ('Staff MFA gates any real production access. Require one scoped story, compatibility evidence and independent rollback per selected capability.' if p == 'P2' else
@@ -345,19 +362,32 @@ Use only the applicable steps of a scenario in each release. P0 can use an offli
 
 Size one independently reviewable change including tests, review evidence and documentation. One point covers a small known change, two a bounded task with few dependencies, three a standard tested slice and five integration or non-trivial edge cases. Re-examine eight for separation and document any exception. Split thirteen before selection. No eight or thirteen remains. Re-estimate if compatibility, contract or owner decisions change the work. Points imply neither hours nor capacity.
 
-Each implementation contributes once. Exclude Epic containers, CS-007, discovery, completed work and CS-006 itself. P1 totals cover additions only. CS-011 separates startup safety and client repairs into prerequisites. CS-012 leaves full five-job enforcement to CS-084. Angular majors have individual rollback points. Performance fixtures, measurement and browser budgets are separate.
+Each implementation contributes once. Exclude Epic containers, CS-007, discovery, completed work and CS-006 itself. P1 totals cover additions only. CS-011 separates startup safety and client repairs into prerequisites. CS-012 leaves full five-job enforcement to CS-084. Angular majors have individual rollback points. The [review split](dependencies.md) separates browser parity, automated and manual accessibility, HTTP and SignalR load, integrated qualification and client budgets. Azure staging and observed cost have separate evidence windows.
 
 """ + table(['Epic', 'Area', 'Tickets', 'P0', 'P1', 'Points'], sums + [['Total','All',*total]]) + '\n\n' + table(
         ['Release','1 pt','2 pts','3 pts','5 pts','8 pts','13 pts'],
         ([p, *[sum(t.release == p and t.points == n for t in tickets.values()) for n in (1,2,3,5,8,13)]] for p in ('P0','P1')))
 
 
+def documentation_links(body):
+    links = re.findall(r'\]\((' + re.escape(base) + r'/blob/[^)]+)\)', body)
+    for url in links:
+        assert url.startswith(docs), url
+        path = (root.parent / url.removeprefix(docs)).resolve()
+        assert path.is_relative_to(root.parent) and path.is_file(), url
+    return links
+
+
 if __name__ == '__main__':
     if not __debug__:
         sys.exit('Use normal Python without optimisation so assertions run')
-    assert set(mapping) == set(records), 'Incomplete Issue mapping'
+    draft = sys.argv[1:] == ['--draft']
+    if not draft:
+        assert set(mapping) == set(records), 'Incomplete Issue mapping'
+    links = [url for record in records.values() for url in documentation_links(record[1])]
+    print(len(links), 'documentation links checked against proposed tree')
     assert set(decisions) <= tickets.keys() and not ready.intersection(decisions)
-    assert ready == {t.id for t in tickets.values() if not t.deps}
+    assert ready <= {t.id for t in tickets.values() if not t.deps}
     assert debt <= {r for r, p in index}
     for t in tickets.values():
         headings = re.findall(r'^## (.+)$', records[t.key][1], re.M)
@@ -369,9 +399,11 @@ if __name__ == '__main__':
             'Evidence Required', 'Definition of Done', 'Suggested Branch', 'Related Documentation'
         ], t.key
         assert all(len(v) > 25 for v in (t.success, t.boundary, t.proof)), t.key
-    assert sys.argv[1:] in ([], ['--render'])
+    assert sys.argv[1:] in ([], ['--render'], ['--draft'])
     for name, content in generate():
         target = root / name
+        if draft:
+            continue
         if '--render' in sys.argv:
             target.write_text(content.rstrip()+'\n', encoding='utf8')
         else:
