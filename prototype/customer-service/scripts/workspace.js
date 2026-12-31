@@ -97,15 +97,15 @@ ${u ? btn('account', avatar(u.id, 'small') + '<strong>' + name(u.id) + '</strong
 <div class="shell ${role || ''} ${wide ? 'wide' : ''}">${u ? `<nav aria-label="Workspace">${navigation()}</nav>` : ''}
 <main id="main" tabindex="-1" class="${wide ? 'workspace' : ''}">${content}</main></div>`;
 }
-function caseTile(c, selected) {
+export function caseTile(c, selected) {
   const last = visible(c).at(-1);
   return `<a class="thread ${selected ? 'selected' : ''}" href="#/${chatPath(c)}" ${selected ? 'aria-current="page"' : ''}>${avatar(c.customer)}
 <div class="grow"><div class="row"><strong>${name(c.customer)}</strong><small>${clock(last.at)}</small></div>
 <div class="topic">${categories[c.cat]}</div><div class="row"><span class="clip">${last.by === view.id ? 'You: ' : ''}${esc(last.text)}</span>${badge(unread(c))}</div></div></a>`;
 }
-export function inbox(c) {
+export function inbox(c, preferred) {
   const all = mine().sort((a, b) => visible(b).at(-1).at - visible(a).at(-1).at);
-  const chosen = c || all[0];
+  const chosen = c || all.find((item) => item.id === preferred) || all[0];
   return `<section class="list ${c ? 'hideMobile' : ''}"><div class="pad"><div class="row"><h1>Inbox ${badge(all.length)}</h1>${view.phase ? '<small data-total>' + all.reduce((n, x) => n + unread(x), 0) + ' unread</small>' : ''}</div>
 <div class="row capacity"><span>Workload</span><div class="bars">${[0, 1, 2].map((i) => '<i class="' + (i < all.length ? 'filled' : '') + '"></i>').join('')}</div>${all.length} / 3</div></div>
 <div class="threads">${all.map((x) => caseTile(x, x === chosen)).join('') || empty('Inbox clear', 'Accept a waiting enquiry to start chatting.')}</div>
@@ -128,16 +128,18 @@ export function details(c) {
     );
   return `<h2>Customer details</h2><div class="person">${avatar(c.customer, 'big')}<strong>${name(c.customer)}</strong></div>${fields.map(([i, k, v], n) => `${n === 1 ? '<hr><h2>Conversation</h2>' : ''}<div class="fact">${icon(i)}<div><small>${k}</small>${v}</div></div>`).join('')}`;
 }
-export function messages(c, limit = 30) {
+export function messages(c, limit = 30, append = false) {
   const admin = user().role === 'Admin',
     list = visible(c);
   return (
-    (list.length > limit ? btn('older', 'Earlier messages', 'earlier') : '') +
-    `<div class="date">${day(c.created) === day(db.now) ? 'Today' : day(c.created)}</div>` +
+    (append
+      ? ''
+      : (list.length > limit ? btn('older', 'Earlier messages', 'earlier') : '') +
+        `<div class="date">${day(c.created) === day(db.now) ? 'Today' : day(c.created)}</div>`) +
     list
       .slice(-limit)
       .map((m) => {
-        if (!m.by) return `<div class="system">${esc(m.text)} · ${clock(m.at)}</div>`;
+        if (!m.by) return `<div class="system" data-seq="${m.seq}">${esc(m.text)} · ${clock(m.at)}</div>`;
         const own = m.by === view.id || (admin && m.by !== c.customer);
         const recipient =
           m.by !== c.customer
@@ -150,6 +152,12 @@ export function messages(c, limit = 30) {
       .join('')
   );
 }
+function preview(text) {
+  const graphemes = new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(text);
+  const cutoff = Array.from(graphemes)[72]?.index;
+  return cutoff ? text.slice(0, cutoff) + '…' : text;
+}
+
 export function chat(c, hidden = false) {
   const admin = user().role === 'Admin',
     agent = user().role === 'Agent',
@@ -174,7 +182,16 @@ ${
   c.ended || admin
     ? `<div class="terminal">${admin ? 'Audited access' : 'Conversation ' + c.status.toLowerCase()} · Read-only ${!agent && !admin && !active() ? link('customer/new', 'Start new enquiry', 'button primary') : ''}</div>`
     : `<div class="compose">
-${fail ? `<div class="failure">${fail.fault === 'lost' ? 'Acknowledgement lost' : 'Failed'} · ${esc(fail.text)} ${btn('retry', 'Retry', 'text')}</div>` : ''}
+${
+  fail
+    ? `<div class="failure">
+<div class="grow"><strong>${fail.fault === 'lost' ? 'Acknowledgement lost' : 'Failed'}</strong>
+<div class="clip">${esc(preview(fail.text))}</div></div>
+${btn('inspect', 'View', 'text', 'aria-label="View original message" aria-haspopup="dialog"')}
+${btn('retry', 'Retry', '', 'data-item="' + esc(fail.id) + '"')}
+</div>`
+    : ''
+}
 <form id="message"><textarea rows="2" aria-label="Message" name="message" placeholder="Write a message…" required>${esc(view.drafts[draftKey(c)])}</textarea>
 <div class="row"><small class="hint">Enter to send · Shift + Enter for a new line</small><small class="counter"></small><button class="primary">Send ${icon('send', 17)}</button></div>${errorBox}</form>
 <div class="connection">${status(connection())}<span>${view.phase ? '' : 'P0 · '}#${c.id}</span></div></div>`

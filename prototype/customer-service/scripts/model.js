@@ -142,6 +142,39 @@ export function accept(c, id = view.id, epoch = c.queued) {
   assign(c, a, db.now);
   audit('Assigned', c.id, id);
 }
+// Only Connected represents a usable command channel. Missed hints alone keep it usable.
+export function terminalError(c, intent) {
+  if (
+    !intent ||
+    !checkSession() ||
+    intent.sid !== view.sid ||
+    intent.by !== view.id ||
+    !allowed(c) ||
+    c.id !== intent.caseId ||
+    c.status !== intent.status ||
+    c.intervals.length !== intent.interval ||
+    c.agent !== intent.agent ||
+    !(
+      (c.status === 'Waiting' && c.customer === view.id) ||
+      (c.status === 'Active' && (c.customer === view.id || c.agent === view.id))
+    )
+  ) {
+    return 'The case or your access changed. Review the current conversation.';
+  }
+  if (connection() !== 'Connected') {
+    return 'Reconnect to ' + (c.status === 'Waiting' ? 'cancel this enquiry.' : 'close this conversation.');
+  }
+}
+
+export function finishConfirmed(c, intent) {
+  advance(0);
+  const error = terminalError(c, intent);
+  if (error) return error;
+  end(c, intent.status === 'Active' ? 'Closed' : 'Cancelled');
+  delete view.drafts[view.id + '-' + c.id];
+}
+
+// Authoritative changes (including requeue and disablement) do not depend on the viewer's connection.
 export function end(c, state, actor = view.id, at = db.now) {
   const prev = c.agent;
   finish(c, state, at);
@@ -188,16 +221,21 @@ export function recover() {
 export function send(c, item, fault) {
   // A lost acknowledgement leaves a committed post and the original retry identity.
   if (
+    !checkSession() ||
     !allowed(c) ||
+    ![c.customer, c.agent].includes(view.id) ||
     c.ended ||
+    (item.caseId != null && c.id !== item.caseId) ||
+    (!fault && connection() !== 'Connected') ||
     item.by !== view.id ||
     (item.interval !== c.intervals.length && c.customer !== view.id)
   )
     return;
   const k = item.by + '-' + c.id;
   if (fault !== 'fail') post(c, item.by, item.text, db.now, item.id);
-  if (fault) db.failures[k] = { ...item, fault };
+  if (fault) db.failures[k] = { ...item, caseId: c.id, fault };
   else delete db.failures[k];
+  return true;
 }
 export function receive(c, miss = false, message) {
   if (!c?.agent) return;

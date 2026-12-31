@@ -786,10 +786,28 @@ hr {
   color: var(--muted);
   padding: 20px;
 }
+.arrivals {
+  align-self: center;
+  flex: none;
+  color: var(--blue);
+  margin: 3px 0;
+  min-height: 44px;
+}
 .failure {
-  max-height: 90px;
-  overflow: auto;
-  padding: 6px;
+  contain: inline-size;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  font-size: 14px;
+}
+.failure button {
+  flex: none;
+  min-height: 44px;
+}
+.original {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 label,

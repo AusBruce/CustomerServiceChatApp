@@ -16,6 +16,8 @@ import {
 } from './model.js';
 import {
   name,
+  esc,
+  badge,
   status,
   clock,
   ib,
@@ -49,6 +51,8 @@ import {
   create,
   accept,
   end,
+  terminalError,
+  finishConfirmed,
   disable,
   disconnect,
   advance,
@@ -60,6 +64,7 @@ import {
 import {
   shell,
   chatPath,
+  caseTile,
   draftKey,
   inbox,
   chat,
@@ -73,6 +78,7 @@ import { staff, staffForm, cases, logs, reports } from './admin.js';
 import { accountPage, profile, review } from './account.js';
 const $ = (s) => document.querySelector(s),
   modal = $('dialog');
+let confirmation;
 let filters = {},
   num = 0,
   limit = 30,
@@ -83,12 +89,14 @@ let filters = {},
 const selected = () => getCase($('.chat')?.dataset.case);
 const target = () => db.users[route().split('/').at(-1)];
 const focusMain = () => $('#main').focus({ preventScroll: true });
-function notice(t) {
+function notice(t, spokenOnly = false) {
+  $('#notice').classList.toggle('sr', spokenOnly);
   clearTimeout(timer);
   $('#notice').textContent = t;
   timer = setTimeout(() => ($('#notice').textContent = ''), 4200);
 }
 function popup(title, body) {
+  confirmation = undefined;
   modal.classList.toggle('drawer', title === 'Case information');
   modal.innerHTML =
     `<div class="heading"><h2 id="dialogTitle">${title}</h2>${ib('dismiss', 'close', 'Dismiss')}</div>` +
@@ -118,7 +126,7 @@ const deny = () =>
     '<p>Your access may have changed.</p>' + link(home(), 'Return to workspace', 'button primary'),
     'info',
   );
-function content(r) {
+function content(r, preferred) {
   const id = r.split('/').at(-1),
     c = getCase(id);
   const fail = () => [deny()];
@@ -138,7 +146,7 @@ function content(r) {
   if (r === prefix + '/history' && prefix !== 'admin' && view.phase) return [historyView(filters, num)];
   if (r === 'customer') return [customerHome()];
   if (r === 'customer/new') return [enquiry()];
-  if (r === 'agent/inbox') return [inbox(), true];
+  if (r === 'agent/inbox') return [inbox(null, preferred), true];
   if (r === 'agent/queue') return [waiting(filters)];
   if (r === prefix + '/chat/' + id && prefix !== 'admin')
     return allowed(c) ? [prefix === 'agent' ? inbox(c) : chat(c), true] : fail();
@@ -152,6 +160,56 @@ function content(r) {
   if (r === 'admin/audit') return [logs(filters, num)];
   return fail();
 }
+// The sequence is stable within one case. Never share a viewport between logins or cases.
+const nearBottom = 64;
+let position;
+function capture(list) {
+  if (!list?.clientHeight) return position;
+  const top = list.getBoundingClientRect().top;
+  const anchor = [...list.querySelectorAll('[data-seq]')].find(
+    (el) => el.getBoundingClientRect().bottom > top,
+  );
+  const following = list.scrollHeight - list.clientHeight - list.scrollTop <= nearBottom;
+  return {
+    sid: view.sid,
+    caseId: selected()?.id,
+    head: +list.lastElementChild?.dataset.seq,
+    seq: anchor?.dataset.seq,
+    offset: anchor ? anchor.getBoundingClientRect().top - top : 0,
+    following,
+    arrivals: following ? 0 : position?.arrivals || 0,
+  };
+}
+function restore(list, previous) {
+  if (!previous || previous.following) list.scrollTop = list.scrollHeight;
+  else {
+    const anchor = list.querySelector('[data-seq="' + previous.seq + '"]');
+    if (anchor)
+      list.scrollTop +=
+        anchor.getBoundingClientRect().top - list.getBoundingClientRect().top - previous.offset;
+  }
+  position = capture(list);
+}
+function arrivals(list, c, previous) {
+  const extra =
+    previous && !previous.following && user().role !== 'Admin'
+      ? visible(c).filter((m) => m.seq > previous.head && m.by && m.by !== view.id).length
+      : 0;
+  const total = (previous?.arrivals || 0) + extra;
+  if (total) {
+    const label = total + (total === 1 ? ' new message ↓' : ' new messages ↓');
+    if ($('.arrivals')) $('.arrivals').textContent = label;
+    else list.insertAdjacentHTML('afterend', btn('latest', label, 'arrivals'));
+  }
+  restore(list, previous);
+  if (position) position.arrivals = total;
+}
+const resized = new ResizeObserver(([entry]) => {
+  if (entry.target === $('.transcript') && entry.target.clientHeight) {
+    restore(entry.target, position);
+    markSoon();
+  }
+});
 function render(navigation = false) {
   if (user() && !checkSession()) return expire();
   const r = route(),
@@ -167,7 +225,10 @@ function render(navigation = false) {
     if (user()?.role === 'Admin' && /^admin\/conversations\/\d+$/.test(r) && getCase(r.split('/').at(-1)))
       audit('Transcript viewed', r.split('/').at(-1));
   }
-  const [body, wide] = content(r);
+  const previous = !navigation && !changed ? capture($('.transcript')) : null;
+  resized.disconnect();
+  position = undefined;
+  const [body, wide] = content(r, previous?.caseId);
   $('#app').innerHTML = shell(body, wide);
   renderID++;
   tall = null;
@@ -176,9 +237,16 @@ function render(navigation = false) {
   const list = $('.transcript'),
     c = selected();
   if (list) {
+    const same = previous?.sid === view.sid && previous?.caseId === c.id;
+    if (!same) limit = 30;
+    else limit += Math.max(0, visible(c).length - previous.head);
     if (limit > 30) list.innerHTML = messages(c, limit);
-    list.scrollTop = list.scrollHeight;
+    arrivals(list, c, same ? previous : null);
+    resized.observe(list);
     list.onscroll = () => {
+      if (list !== $('.transcript') || !list.clientHeight) return;
+      position = capture(list);
+      if (position.following) $('.arrivals')?.remove();
       if (list.scrollTop === 0 && view.phase && $('.earlier')) older();
       markSoon();
     };
@@ -249,6 +317,7 @@ function older(jump = false) {
   list.scrollTop = scroll + list.scrollHeight - before;
   if (jump) list.querySelector('[data-seq="' + seq + '"]')?.scrollIntoView({ block: 'start' });
   list.focus({ preventScroll: true });
+  position = capture(list);
   markSoon();
 }
 function updateCounter(el) {
@@ -285,13 +354,37 @@ function incomingEvent(c, action) {
     if (visible(c).length === head) delete db.hidden[view.id][c.id];
     if (!Object.keys(db.hidden[view.id]).length) delete db.hidden[view.id];
   } else receive(c, action !== 'incoming');
-  update(
-    action === 'miss'
-      ? 'Event missed. Reconcile to fetch the message.'
-      : action === 'reverse'
-        ? 'Latest hint arrived first. Both messages restored in sequence.'
-        : 'Incoming message simulated.',
-  );
+  modal.close();
+  if (action === 'miss' || connection() !== 'Connected') {
+    save();
+    return notice('Event missed. Reconcile to fetch the message.');
+  }
+  // Preserve existing message nodes and any text selection during live arrivals.
+  const list = $('.transcript'),
+    previous = capture(list);
+  const added = visible(c).length - previous.head;
+  if (added > 0) {
+    limit += added;
+    list.insertAdjacentHTML('beforeend', messages(c, added, true));
+    const n = unread(c);
+    if (n) {
+      const label = 'Jump to first unread · ' + n;
+      if ($('.jump')) $('.jump').textContent = label;
+      else list.insertAdjacentHTML('beforebegin', btn('jump', label, 'jump'));
+      const navChat = $('.Customer nav a[aria-current]');
+      if (navChat) {
+        navChat.querySelector('.count')?.remove();
+        navChat.insertAdjacentHTML('beforeend', badge(n));
+      }
+    }
+    if ($('.thread.selected')) $('.thread.selected').outerHTML = caseTile(c, true);
+    if ($('[data-total]'))
+      $('[data-total]').textContent = mine().reduce((sum, x) => sum + unread(x), 0) + ' unread';
+    arrivals(list, c, previous);
+    markSoon();
+  }
+  notice('');
+  save();
 }
 function simulate(act, arg) {
   const a = user()?.role === 'Agent' ? user() : db.users.a0,
@@ -438,6 +531,13 @@ function action(code) {
       'Agent availability',
       `<p>${connection()} · ${mine().length} / 3 active · Preference: ${user().preference}</p><div class="actions">${btn('pref:Available', 'Available') + btn('pref:Away', 'Away')}</div>`,
     );
+  if (
+    ['pref', 'accept', 'confirmDisable', 'reactivate', 'resend'].includes(act) &&
+    connection() !== 'Connected'
+  ) {
+    modal.close();
+    return notice('Reconnect before making changes.');
+  }
   if (act === 'pref') {
     user().preference = arg;
     return update('Preference saved · ' + arg);
@@ -456,14 +556,35 @@ function action(code) {
     delete filters.error;
     return update('Results refreshed');
   }
+  if (act === 'latest') {
+    const list = $('.transcript');
+    $('.arrivals').remove();
+    restore(list, null);
+    list.focus({ preventScroll: true });
+    markSoon();
+    return;
+  }
   if (act === 'older' || act === 'jump') return older(act === 'jump');
-  if (act === 'retry') {
-    const item = db.failures[draftKey(c)];
-    if (item && connection() === 'Connected') {
-      send(c, item);
-      return update('Sent · one copy in the transcript.');
-    }
-    return notice('Reconnect before retrying.');
+  if (act === 'retry' || act === 'inspect') {
+    const item = c && db.failures[draftKey(c)];
+    if (
+      !item ||
+      !allowed(c) ||
+      c.ended ||
+      item.by !== view.id ||
+      // Older fixtures store the case only in the actor-and-case key.
+      (item.caseId != null && item.caseId !== c.id) ||
+      item.id !== $('.failure [data-item]')?.dataset.item
+    )
+      return update('This message is no longer available.');
+    if (act === 'inspect')
+      return popup('Original message', '<div class="original">' + esc(item.text) + '</div>');
+    if (connection() !== 'Connected') return notice('Reconnect before retrying.');
+    if (!send(c, item)) return update('Access changed. Review the conversation.');
+    update();
+    notice('Sent · one copy in the transcript.', true);
+    $('#message textarea')?.focus({ preventScroll: true });
+    return;
   }
   if (act === 'accept') {
     const item = getCase(arg);
@@ -477,19 +598,33 @@ function action(code) {
     return error ? update(error) : go(chatPath(item));
   }
   if (act === 'end') {
+    if (!c) return;
+    const intent = {
+      sid: view.sid,
+      by: view.id,
+      caseId: c.id,
+      status: c.status,
+      agent: c.agent,
+      interval: c.intervals.length,
+    };
+    const error = terminalError(c, intent);
+    if (error) return notice(error);
     const label = c.agent ? 'Close chat' : 'Cancel enquiry';
-    return confirmAction(
+    confirmAction(
       label + '?',
       'The transcript will become read-only. This cannot be undone.',
-      'finish:' + c.id + ':' + c.intervals.length,
+      'finish:' + c.id,
       label,
     );
+    confirmation = intent;
+    return;
   }
   if (act === 'finish') {
-    if (!allowed(c) || c.id !== +arg || c.ended || c.intervals.length !== +extra || user().role === 'Admin')
-      return update('The case changed. Review its current status.');
-    end(c, c.agent ? 'Closed' : 'Cancelled');
-    delete view.drafts[draftKey(c)];
+    if (!modal.open || !confirmation || confirmation.caseId !== +arg) return;
+    const intent = confirmation;
+    confirmation = undefined;
+    const error = finishConfirmed(c, intent);
+    if (error) return update(error);
     return go(chatPath(c));
   }
   if (act === 'change')
@@ -599,6 +734,8 @@ document.addEventListener('submit', (e) => {
   if (!checkSession()) return expire();
   session().last = db.now;
   if (form.id === 'filter') return filter(form);
+  if (['change', 'staff'].includes(form.id) && connection() !== 'Connected')
+    return fail('Reconnect before making changes.');
   if (form.id === 'change') {
     if (f.current !== 'Demo password') return fail('Check your current demo password.');
     for (const s of Object.values(db.tickets)) if (s.id === view.id) s.revoked = true;
@@ -660,7 +797,15 @@ document.addEventListener('submit', (e) => {
       send(c, item, fault);
       delete view.drafts[draftKey(c)];
       render();
-      $('textarea')?.focus();
+      if (fault)
+        notice(
+          (fault === 'lost' ? 'Acknowledgement lost' : 'Failed') + '. Review the original message or retry.',
+          true,
+        );
+      $('textarea')?.focus({ preventScroll: true });
+      // A keyboard resize can leave the document panned to the old composer.
+      // Only the transcript should scroll inside this viewport-sized workspace.
+      if (fault && window.scrollY && window.visualViewport?.scale === 1) window.scrollTo(0, 0);
     }
   }, 320);
 });
