@@ -69,7 +69,7 @@ public async Task<ActionResult<MemberDto>> GetUser(string username)
         if (user == null) return BadRequest("Cannot update user");
         var result = await photoService.AddPhotoAsync(file);
         
-        if (result.Error != null) return BadRequest(result.Error.Message);
+        if (result.Error != null) return BadRequest("Photo service request failed.");
         
         var photo = new Photo
         {
@@ -120,7 +120,7 @@ public async Task<ActionResult<MemberDto>> GetUser(string username)
         if (photo.publicId != null)
         {
             var result = await photoService.DeletePhotoAsync(photo.publicId);
-            if (result.Error != null) return BadRequest(result.Error.Message);
+            if (result.Error != null) return BadRequest("Photo service request failed.");
         }
         user.Photos.Remove(photo);
         if (await unitOfWork.Complete()) return Ok();

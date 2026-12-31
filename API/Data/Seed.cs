@@ -8,7 +8,8 @@ namespace API.Data;
 
 public class Seed
 {
-    public static async Task SeedUsers(UserManager<AppUser> userManager, RoleManager<AppRole> roleManager)
+    public static async Task SeedUsers(UserManager<AppUser> userManager,
+        RoleManager<AppRole> roleManager, DevelopmentSeed seed)
     {
         if (await userManager.Users.AnyAsync()) return;
 
@@ -35,9 +36,12 @@ public class Seed
         foreach (var user in users)
         {
             user.UserName = user.UserName!.ToLower();
-            await userManager.CreateAsync(user, "Pa$$w0rd");
+            if (!(await userManager.CreateAsync(user, seed.MemberPassword)).Succeeded)
+                throw new InvalidOperationException("Could not create a development member.");
             await userManager.AddToRoleAsync(user, "Member");
         }
+
+        if (seed.AdminPassword is null) return;
 
         var admin = new AppUser
         {
@@ -47,7 +51,8 @@ public class Seed
             City = "",
             Country = ""
         };
-        await userManager.CreateAsync(admin, "Pa$$w0rd");
+        if (!(await userManager.CreateAsync(admin, seed.AdminPassword)).Succeeded)
+            throw new InvalidOperationException("Could not create the development administrator.");
         await userManager.AddToRolesAsync(admin, ["Admin", "Moderator"]);
     }
 }

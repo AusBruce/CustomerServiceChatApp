@@ -13,6 +13,8 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+var seed = StartupSettings.Validate(builder.Configuration, builder.Environment.IsDevelopment());
+
 builder.Services.AddApplicationServices(builder.Configuration);
 builder.Services.AddIdentityServices(builder.Configuration);
 
@@ -50,15 +52,14 @@ try
     await context.Database.ExecuteSqlRawAsync("DELETE FROM [Connections]");
     
     // await context.Database.ExecuteSqlRawAsync("DELETE FROM \"Connections\"");
-    
-    await Seed.SeedUsers(userManager, roleManager);
 
-   
+    if (seed is not null)
+        await Seed.SeedUsers(userManager, roleManager, seed);
 }
-catch (Exception ex)
+catch (Exception)
 {
     var logger = services.GetRequiredService<ILogger<Program>>();
-    logger.LogError(ex,"An error occurred during migration");
+    logger.LogError("Database initialisation failed. Check configuration and database availability.");
 }
 
 app.Run();

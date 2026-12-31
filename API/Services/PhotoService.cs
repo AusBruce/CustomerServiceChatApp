@@ -7,15 +7,26 @@ using Microsoft.Extensions.Options;
 
 namespace API.Services;
 
-public class PhotoService : IPhotoService
+public class PhotoService(IOptions<CloudinarySettings> config) : IPhotoService
 {
-    private readonly Cloudinary _cloudinary;
-    
-    public PhotoService(IOptions<CloudinarySettings> config)
+    // Other user endpoints also resolve this service. Only photo operations need credentials.
+    private async Task<T> WithClient<T>(Func<Cloudinary, Task<T>> request)
     {
-        var acc = new Account(config.Value.CloudName, config.Value.ApiKey, config.Value.ApiSecret);
+        var settings = config.Value;
+        if (string.IsNullOrWhiteSpace(settings.CloudName) || string.IsNullOrWhiteSpace(settings.ApiKey)
+            || string.IsNullOrWhiteSpace(settings.ApiSecret))
+            throw new InvalidOperationException("Photo operations require CloudinarySettings configuration.");
 
-        _cloudinary = new Cloudinary(acc);
+        try
+        {
+            var account = new Account(settings.CloudName, settings.ApiKey, settings.ApiSecret);
+            return await request(new Cloudinary(account));
+        }
+        catch (Exception)
+        {
+            // Provider diagnostics can include credential material.
+            throw new InvalidOperationException("Photo service request failed.");
+        }
     }
 
     public async Task<ImageUploadResult> AddPhotoAsync(IFormFile file)
@@ -33,7 +44,7 @@ public class PhotoService : IPhotoService
                 Folder = "da-net8"
             };
 
-            uploadResult = await _cloudinary.UploadAsync(uploadParams);
+            uploadResult = await WithClient(client => client.UploadAsync(uploadParams));
         }
 
          return uploadResult;
@@ -43,6 +54,6 @@ public class PhotoService : IPhotoService
     {
         var deleteParams = new DeletionParams(publicId);
 
-        return await _cloudinary.DestroyAsync(deleteParams);
+        return await WithClient(client => client.DestroyAsync(deleteParams));
     }
 }
