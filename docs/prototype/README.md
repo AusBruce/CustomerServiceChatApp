@@ -1,6 +1,8 @@
 # Harbour · Customer service prototype
 
-**CS-005 · Product-owner approval pending.** Review the retail support experience before production page work. Harbour is a fictional design for one retailer. Every account, action, message, timer and metric is simulated.
+**CS-005 · Visual design approved. Final acceptance pending.** The product owner approved the Harbour identity, colour palette, typography, information hierarchy, layouts, navigation and responsive direction for all three workspaces. Interaction corrections R1–R3 await independent review. [PR #5](https://github.com/AusBruce/CustomerServiceChatApp/pull/5) remains open and unmerged.
+
+Harbour is a fictional design for one retailer. Every account, action, message, timer and metric is simulated.
 
 ## Launch locally
 
@@ -34,4 +36,4 @@ Open [the local prototype](http://127.0.0.1:8275/) in a modern browser. Stop the
 
 The shared fixture lives in localStorage. Tab-specific navigation, simulated identity and drafts use the hash and sessionStorage. Reset before handing over the device. Browser tools can inspect or alter everything. Never enter personal data, actual order references or secrets. There is no server-side enforcement, inbox delivery, external integration, production authentication or transactional durability. The clock advances through reviewer actions. Concurrent browser writes may overwrite one another.
 
-Review the labels, layout, transitions, error recovery and accessibility on target devices. Record approval separately before implementing pages. Neither this review nor the supplementary decisions authorise production deployment.
+Use [the three review exercises](user-flows.md) to check offline terminal actions, reading position during arrivals and long-message recovery. Review error recovery and accessibility on target devices. Record approval separately before implementing pages. Neither this review nor the supplementary decisions authorise production deployment.

@@ -30,6 +30,7 @@ const capture = process.env.CAPTURE;
     p.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text());
     });
+    p.on('requestfailed', (request) => errors.push([request.url(), request.failure()?.errorText]));
     p.on('response', (r) => {
       if (!r.ok() && r.status() !== 304) errors.push(r.url());
     });
@@ -208,6 +209,9 @@ const capture = process.env.CAPTURE;
       }
     }
     if (process.argv.includes('flows')) await flows();
+    if (process.argv.includes('regressions')) {
+      await require('./interactions.cjs')({ p, scenario, act, sim, click, fill, state, submit, layout });
+    }
     console.log(
       'Errors',
       JSON.stringify(errors.slice(0, 8)),

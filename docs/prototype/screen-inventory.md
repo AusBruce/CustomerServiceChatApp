@@ -33,6 +33,12 @@ Release means first availability. P1 builds on P0. Replace `:caseId` or `:agentI
 | UI-025 | audit logs | Admin | P1 | `#/admin/audit` | Q63–Q64 | Search immutable simulated events | Table | Labelled rows | Scanned |
 | UI-026 | profile | Admin | P1 | `#/admin/profile` | Q26–Q28, Q51 | Account, change password and sign out | Centred panel | Single column | Scanned |
 
+## Interaction coverage
+
+UI-010 and UI-015 retain their existing routes and release boundaries. R1 covers Waiting cancellation and Active closure. R2 keeps the visible transcript stable while receiving messages. The arrival count is transient in either preview. P1 alone adds persistent unread tracking and Jump to first unread. R3 keeps View and Retry available for failed sends and lost acknowledgements in both previews. UI-013 retains its selected assignment during background updates. UI-023 remains read-only.
+
+The [six interaction checks](validation-report.md) supplement the original scans. Visual direction is approved. The interaction changes and final acceptance are pending review.
+
 ## Cross-cutting decisions
 
 | Source | Prototype coverage or boundary |

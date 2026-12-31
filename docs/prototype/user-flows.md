@@ -51,6 +51,14 @@ Each load starts a fresh demonstration. Time steps advance every fixture togethe
 | S15 | Staff wake after 20 minutes | Inspect renewed ticket, advance 15 minutes without a product action and expect sign-in. Compare absolute limits using clock controls. |
 | S16 | Empty custom period | Choose Partial retention, Reporting error and Try again. Compare Today, Yesterday and Last 7 Days. |
 
+## Interaction review after the design approval
+
+1. **R1 · S09, S02 and S03.** Save a draft in S09. Try Close chat at four minutes offline. Reconnect before five minutes and check that the chat remains Active until you explicitly confirm. Repeat after advancing one minute instead. The former agent should lose access. In S02 or S03 choose Disconnect as the customer, then try Cancel or Close. The draft and original state should remain.
+2. **R2 · S13.** Jump to first unread and note the first visible message. Trigger Incoming message twice, then Miss notification and Reconcile. The view should stay anchored. Select the new-message count to reach the latest posts. An earlier unseen gap still blocks the read cursor. Repeat near the bottom and check that the view follows automatically.
+3. **R3 · S03.** Arm Fail next send, submit up to 2,000 fictional characters, then type a different draft. Inspect the original using View, dismiss with Escape and choose Retry. Repeat with Lose next acknowledgement. Check for a single copy, the retained draft and focus in the composer.
+
+Only Connected permits participant commands. A missed or reordered hint while Connected leaves the simulated command channel available. Disconnected, Reconnecting, Restoring and Failed do not. There is no separate HTTP-only mode. The simulated authority can still requeue or disable an agent during a disconnection. No user action is replayed on reconnection.
+
 ## Additional checks
 
 - In P1 select Away, reply to existing work and attempt acceptance. At capacity Busy takes precedence. Use Add connection and Drop one connection, then disconnect the last connection. Process failure uses the previous 15-second observation boundary.
