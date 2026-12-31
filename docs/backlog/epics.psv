@@ -1,0 +1,16 @@
+id|title|objective|boundary|adr
+01|Engineering Foundation|Make each contribution safe to reproduce and review|No deployment or history rewriting|012
+02|Legacy Modernisation|Keep legacy contracts observable during reversible framework and feature cutovers|No bulk rewrite or conversion of existing data|012
+03|Database and Persistence|Protect target relationships, identities and ordered streams in isolated SQL Server|No destructive startup or implicit legacy import|003
+04|Authentication and Authorisation|Give each account a single role and enforce revocable portal access|No social login or production access|005
+05|Frontend Foundation and Design System|Carry Harbour into one responsive, accessible Angular application|No visual redesign or second client|009
+06|Customer Portal|Let a registered customer start, resume and review their own enquiry|No guest or embedded entry|009
+07|Conversation Lifecycle and Shared Queue|Keep one unfinished case and one eligible owner through competing transitions|No automatic routing or manual transfer|006
+08|Agent Dashboard|Let agents choose and service authorised work across form factors|No access based solely on past participation|009
+09|Messaging and Real-Time Communication|Deliver durable text with recoverable notifications and defensible receipts|No attachments, typing or device delivery claims|004 007
+10|Agent Presence and Recovery|Release work only on disablement or continuous absence and recover after wake|No distributed presence or external scheduler|008
+11|Admin and Staff Management|Control staff access and inspect customer cases with accountability|No impersonation, takeover or hard deletion|005
+12|Reporting and Analytics|Reconcile accessible service measures against SQL and Melbourne business dates|No exports or warehouse|010
+13|Security, Audit and Observability|Make incidents attributable without disclosing customer content|No production certification or paid monitoring activation|001
+14|Quality Engineering and Performance|Prove candidate behaviour with reproducible synthetic tests|No assertion that simulation verifies the application|001
+15|Deployment and Release Readiness|Demonstrate reversible delivery and measure actual operating cost under separate authorisation|No automatic promotion or real customer data|011
