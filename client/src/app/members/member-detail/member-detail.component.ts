@@ -58,7 +58,7 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
 
   selectTab(heading: string) {
     if (this.memberTabs) {
-      const messageTab = this.memberTabs.tabs.find(x => x.heading === heading);
+      const messageTab = this.memberTabs.tabs.find(x => x.heading() === heading);
       if (messageTab) messageTab.active = true;
     }
   }
@@ -66,7 +66,7 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
   onRouteParamsChange() {
     const user = this.accountService.currentUser();
     if (!user) return;
-    if (this.messageService.hubConnection?.state === HubConnectionState.Connected && this.activeTab?.heading === 'Messages') {
+    if (this.messageService.hubConnection?.state === HubConnectionState.Connected && this.activeTab?.heading() === 'Messages') {
       this.messageService.hubConnection.stop().then(() => {
         this.messageService.createHubConnection(user, this.member.userName);
       })
@@ -77,10 +77,10 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
     this.activeTab = data;
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: {tab: this.activeTab.heading},
+      queryParams: {tab: this.activeTab.heading()},
       queryParamsHandling: 'merge'
     })
-    if (this.activeTab.heading === 'Messages' && this.member) {
+    if (this.activeTab.heading() === 'Messages' && this.member) {
       const user = this.accountService.currentUser();
       if (!user) return;
       this.messageService.createHubConnection(user, this.member.userName);

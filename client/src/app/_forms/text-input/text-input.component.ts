@@ -1,10 +1,9 @@
-import { NgIf } from '@angular/common';
 import { Component, input, Self } from '@angular/core';
 import { ControlValueAccessor, Form, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-text-input',
-  imports: [NgIf,ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './text-input.component.html',
   styleUrl: './text-input.component.css'
 })

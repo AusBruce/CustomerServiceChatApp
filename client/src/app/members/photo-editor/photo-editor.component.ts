@@ -1,6 +1,6 @@
 import {Component, OnInit, inject, input, output} from '@angular/core';
 import { Member } from '../../_models/member';
-import { DecimalPipe, NgClass, NgFor, NgIf, NgStyle } from '@angular/common';
+import { DecimalPipe, NgClass, NgStyle } from '@angular/common';
 import { FileUploadModule, FileUploader } from 'ng2-file-upload';
 import { AccountService } from '../../_services/account.service';
 import { environment } from '../../../environments/environment';
@@ -9,7 +9,7 @@ import { MembersService } from '../../_services/members.service';
 
 @Component({
   selector: 'app-photo-editor',
-  imports: [NgIf,NgFor, NgStyle, NgClass,FileUploadModule,DecimalPipe],
+  imports: [NgStyle, NgClass, FileUploadModule, DecimalPipe],
   templateUrl: './photo-editor.component.html',
   styleUrl: './photo-editor.component.css'
 })

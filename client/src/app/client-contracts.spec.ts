@@ -1,12 +1,18 @@
+import { HttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ToastrService } from 'ngx-toastr';
+import { firstValueFrom } from 'rxjs';
+import { ConfirmService } from './_services/confirm.service';
+import { AccountService } from './_services/account.service';
+import { BusyService } from './_services/busy.service';
 import { appConfig } from './app.config';
 import { TestErrorsComponent } from './errors/test-errors/test-errors.component';
 import { HomeComponent } from './home/home.component';
 import { PhotoEditorComponent } from './members/photo-editor/photo-editor.component';
+import { NavComponent } from './nav/nav.component';
 import { RegisterComponent } from './register/register.component';
 import { MessagesComponent } from './messages/messages.component';
 
@@ -93,5 +99,72 @@ describe('Legacy client contracts', () => {
     second.flush([]);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('h3').textContent).toContain('No messages');
+  });
+
+  it('shows required login fields before posting and keeps the form on rejection', async () => {
+    const notice = spyOn(TestBed.inject(ToastrService), 'error');
+    const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl');
+    const fixture = TestBed.createComponent(NavComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const nav = fixture.nativeElement as HTMLElement;
+    const submit = nav.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const http = TestBed.inject(HttpTestingController);
+    submit.click();
+    fixture.detectChanges();
+    expect(nav.querySelectorAll('[role="alert"]').length).toBe(2);
+    http.expectNone('api/account/login');
+
+    const credentials = { username: 'example', password: crypto.randomUUID() };
+    for (const [name, value] of Object.entries(credentials)) {
+      const input = nav.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    fixture.detectChanges();
+    expect(nav.querySelectorAll('[role="alert"]').length).toBe(0);
+    submit.click();
+    const request = http.expectOne({ method: 'POST', url: 'api/account/login' });
+    expect(Object.keys(request.request.body).sort()).toEqual(['password', 'username']);
+    expect(request.request.body.username === credentials.username).toBeTrue();
+    expect(request.request.body.password === credentials.password).toBeTrue();
+    expect(request.request.headers.has('Authorization')).toBeFalse();
+    request.flush('Invalid login', { status: 401, statusText: 'Unauthorized' });
+    fixture.detectChanges();
+    expect(notice.calls.first().args[0]).toBe('Unauthorised');
+    expect(navigate).not.toHaveBeenCalled();
+    expect(nav.querySelector('form')).not.toBeNull();
+    expect(TestBed.inject(AccountService).currentUser()).toBeNull();
+  });
+
+  it('runs one loading, bearer and error chain for an authenticated request', () => {
+    const busy = TestBed.inject(BusyService);
+    const start = spyOn(busy, 'busy');
+    const finish = spyOn(busy, 'idle');
+    const notice = spyOn(TestBed.inject(ToastrService), 'error');
+    const token = crypto.randomUUID();
+    TestBed.inject(AccountService).currentUser.set({
+      token, username: 'example', knownAs: 'Example', roles: ['Member'], gender: '', photoUrl: ''
+    });
+    const failed = jasmine.createSpy('failed');
+    TestBed.inject(HttpClient).get('api/messages').subscribe({ error: failed });
+    const request = TestBed.inject(HttpTestingController).expectOne('api/messages');
+    expect(start).toHaveBeenCalledTimes(1);
+    const headers = request.request.headers.getAll('Authorization');
+    expect(headers?.length).toBe(1);
+    expect(headers?.[0] === 'Bearer ' + token).toBeTrue();
+    request.flush(null, { status: 401, statusText: 'Unauthorized' });
+    expect(failed).toHaveBeenCalledTimes(1);
+    expect(notice).toHaveBeenCalledTimes(1);
+    expect(notice.calls.first().args[0]).toBe('Unauthorised');
+    expect(finish).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the root modal provider to return a declined confirmation', async () => {
+    const confirm = TestBed.inject(ConfirmService);
+    const result = firstValueFrom(confirm.confirm('Test confirmation')!);
+    expect(document.querySelector('.modal-title')?.textContent).toContain('Test confirmation');
+    document.querySelector<HTMLButtonElement>('.modal-footer .btn-danger')!.click();
+    expect(await result).toBeFalse();
   });
 });
