@@ -18,7 +18,7 @@ P0 delivers one durable, live case with registered customers and provisioned age
 
 ## Working agreement
 
-Keep CS identifiers independent of GitHub numbers. Preserve CS-001 through CS-006. CS-007 is a planning placeholder. No iteration, dates, assignees or release commitments are set here. Start a scoped branch from current main for one selected ticket, link one PR to its Issue, attach evidence and request independent review. Merge manually only after review. Put new ideas in discovery with source, value, dependencies and rationale. Record approved changes against IDs, release, consequences and tests before changing scope.
+Keep CS identifiers independent of GitHub numbers. Preserve CS-001 through CS-006. CS-007 is a planning placeholder. No iteration, dates, assignees or release commitments are set here. Follow the [contribution rules](../../CONTRIBUTING.md) for grouped branches, independent review and risk-based merge. Put new ideas in discovery with source, value, dependencies and rationale. Record approved changes against IDs, release, consequences and tests before changing scope.
 
 ## Maintain the catalogue
 

@@ -57,39 +57,32 @@ def pages(source, name, fields):
         after = ',after:' + json.dumps(result['pageInfo']['endCursor'])
 
 
+from delivery import transitions, totals
+
+
+def lookup(number):
+    return read(repository, 'pullRequest(number:' + number +
+                '){merged baseRefName headRefName title mergeCommit{oid}}')['pullRequest']
+
+
 def workflow():
-    allowed = {'Ready': {'In Progress', 'Blocked'}, 'In Progress': {'In Review', 'Blocked'},
-               'In Review': {'In Progress', 'Blocked', 'Done'}, 'Blocked': {'Ready'}}
-    status = {key: 'Ready' for key in selected}
     text = (here/'sprint-01/tracking.md').read_text(encoding='utf8')
-    log = text.split('## Status transitions\n', 1)[1].split('\n## ', 1)[0]
-    for row in log.splitlines():
-        if not row.startswith('| CS-'):
-            continue
-        key, old, new, evidence = map(str.strip, row.strip('|').split('|'))
-        assert delivery and key in selected and status[key] == old, row
-        assert new in allowed.get(old, set()) and evidence not in ('', '—'), row
-        if new in ('In Review', 'Done'):
-            pr = re.search(re.escape(b.base) + r'/pull/(\d+)', evidence)
-            assert pr, row
-            if new == 'Done':
-                info = read(repository, 'pullRequest(number:' + pr[1] +
-                            '){merged baseRefName headRefName title}')['pullRequest']
-                assert info['merged'] and info['baseRefName'] == 'main', row
-                assert key in info['headRefName'] or key in info['title'], row
-        status[key] = new
-        assert sum(s in ('In Progress', 'In Review') for s in status.values()) <= 1, row
-    rows = re.findall(r'^\| \[(CS-\d+)\]\([^)]+\) \| (\d+) \| ([^|]+) \|', text, re.M)
-    assert len(rows) == len(selected)
-    assert {k: (int(n), s) for k, n, s in rows} == {k: (selected[k][1], v) for k, v in status.items()}
+    status = transitions(text, {key: 'Ready' for key in selected}, b.base, lookup, delivery)
+    totals(text, selected, status, b.base)
     return status
 
 
+# Forecasts are separate from Sprint 1. Keep the canonical graph and all live field checks.
+future = {'CS-010': 2, 'CS-013': 2, 'CS-014': 3, 'CS-011': 4, 'CS-012': 5} if delivery else {}
 assert set(b.mapping) == set(b.records)
 assert len(b.phases) == 90 and len(b.increments) == 123
 assert {p: sum(t.points for t in b.tickets.values() if t.release == p)
         for p in ('P0', 'P1')} == {'P0': 157, 'P1': 176}
 status = workflow()
+if future:
+    status.update(transitions((here/'phase-1.md').read_text(encoding='utf8'),
+                              {key: 'Backlog' for key in future}, b.base, lookup, delivery,
+                              {k: ['CS-'+d for d in b.tickets[k[3:]].deps] for k in future}, status))
 for key, (number, points) in selected.items():
     t = b.tickets[key[3:]]
     assert b.mapping[key] == f'{b.base}/issues/{number}'
@@ -160,6 +153,14 @@ for view in meta['views']['nodes']:
         assert {'Title', 'Status', 'Sprint', 'Story Points', 'Epic', 'Release', 'Delivery Priority'} <= {
             f['name'] for f in view['fields']['nodes']}, name
 
+iterations = {}
+for n in set(future.values()):
+    planned = [i for i in config['iterations'] + config['completedIterations']
+               if i['title'].startswith(f'Sprint {n} — ')]
+    assert len(planned) == 1 and planned[0]['duration'] == 7
+    assert planned[0]['startDate'] == (start + timedelta(days=7*(n-1))).isoformat()
+    iterations[n] = planned[0]['id']
+
 by_url = {url: key for key, url in b.mapping.items()}
 items = set()
 assignments = {}
@@ -192,8 +193,10 @@ for item in pages(project, 'items', """content{...on Issue{url}}
         expected['Delivery Priority'] = 'Deferred'
     if key in selected:
         expected['Sprint'] = sprint['id']
+    if key in future:
+        expected['Sprint'] = iterations[future[key]]
     assert values == expected, (key, values, expected)
-    if 'Sprint' in values:
+    if values.get('Sprint') == sprint['id']:
         assignments[key] = values['Story Points']
     counts.update(values.keys())
 assert items == seen and assignments.keys() == selected.keys() and sum(assignments.values()) == 7

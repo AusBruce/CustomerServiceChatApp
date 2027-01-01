@@ -11,4 +11,4 @@
 | --- | --- | --- | ---: | --- | --- |
 | — | — | — | — | — | — |
 
-Record the original total and selection rationale. Distinguish preferred order from blockers. Confirm one branch and independently reviewable PR per ticket. Define a fallback for blocked work, goal success criteria and the tracking record. Verify Project membership and exclusions after selection.
+Record the original total and selection rationale. Distinguish preferred order from blockers. Identify reviewable groups, individual evidence and any provisional bases. Define a fallback for blocked work, goal success criteria and the tracking record. Verify Project membership and exclusions after selection.

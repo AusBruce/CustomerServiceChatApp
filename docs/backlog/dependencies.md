@@ -112,7 +112,7 @@ flowchart TD
 - **Performance.** CS-086 and CS-095 share CS-085 data. CS-096 coordinates both with browser observations inside the approved workload. Count sends and connections once. It inherits the HTTP prerequisite formerly linked directly to CS-091. CS-087 retains the separate Q72 gate. Review all measurements against [P1 performance conditions](../releases/release-quality-gates.md).
 - **Deployment.** CS-091 stays Blocked pending authorisation. Begin shutdown as soon as smoke checks finish, including failure paths. CS-097 verifies cleanup immediately and reconciles delayed billing separately. CS-092 requires direct evidence from both. Neither a forecast nor the warning threshold establishes actual cost.
 
-## Tickets retained as one PR each
+## Review boundaries within individual or grouped PRs
 
 | Ticket | Review boundary | Reuse and evidence |
 | --- | --- | --- |
