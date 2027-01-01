@@ -2,6 +2,12 @@
 
 Use a fresh, isolated development environment. **Startup still migrates and writes to SQL Server.** Never point it at a shared or existing database to test configuration. Use the [offline checks](repository-safety.md) instead. CS-010 owns full setup and CS-013 owns startup separation.
 
+Follow the [owner's retirement decision](repository-safety.md#owner-acknowledgement). Generate fresh credentials and signing material. Never reuse legacy TLS keys or certificates.
+
+## Database direction
+
+SQL Server is the primary database for local development and integration tests. Azure SQL Database is the future cloud destination. The owner wants future provider selection through configuration and dependency injection. SQLite may later be considered for lightweight local use. Preserve the SQL Server transaction guarantees and integrity constraints, and always verify provider-specific concurrency on SQL Server. CS-008 adds no provider selection, SQLite support or migration changes.
+
 ## API
 
 Use process environment variables or [ASP.NET Core User Secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-8.0) in Development. The API project declares its own UserSecretsId. Use your IDE's **Manage User Secrets** on `API/API.csproj` or supply a private JSON object to `dotnet user-secrets set --project API` via standard input. User Secrets are local plaintext outside Git. Restrict access. Avoid command arguments, shell history, terminal output and diagnostic dumps. Environment variables take precedence. Replace each `:` with `__` for environment variables.
@@ -13,7 +19,7 @@ Use process environment variables or [ASP.NET Core User Secrets](https://learn.m
 | `DevelopmentSeed:Enabled` | Leave absent or false to skip account creation. Only Development accepts true. |
 | `DevelopmentSeed:MemberPassword` | Required with seeding enabled. Generate a unique local fixture password of at least 12 characters with an ASCII digit, lowercase and uppercase letters. |
 | `DevelopmentSeed:AdminPassword` | Omit to skip the privileged account. Supply a distinct password meeting the same checks only when explicitly authorising the legacy development administrator. |
-| `CloudinarySettings:CloudName`, `CloudinarySettings:ApiKey`, `CloudinarySettings:ApiSecret` | Optional for unrelated operations. Supply all three privately only for authorised photo operations. |
+| `CloudinarySettings:CloudName`, `CloudinarySettings:ApiKey`, `CloudinarySettings:ApiSecret` | Legacy photo settings. Leave unset. Cloudinary is no longer required. |
 
 Invalid mandatory settings stop startup before service registration, migration or seeding. Errors identify the key and omit the input. Validation checks structure, not credentials or connectivity. A failure during migration, connection cleanup or requested seeding stops startup with exit code 1 before the API serves requests.
 

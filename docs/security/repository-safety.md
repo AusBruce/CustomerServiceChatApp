@@ -14,7 +14,13 @@ This P0 change addresses [TD-001 and TD-003](../audit/technical-debt-register.md
 | API signing and photo settings | No populated values found in tracked settings | Validate the required signing key at startup. Defer provider setup to photo use and withhold provider diagnostics. |
 | Legacy Actions workflow | Deployment path present | Verify isolation remotely. Leave its definition and settings unchanged. |
 
-**Owner disposition is outstanding.** Keep reuse of potentially exposed trust blocked. Earlier commits, deletion diffs, clones and previous artefacts can still contain the material. Do not copy it into reports or test whether it works. The owner must privately assess reuse and separately authorise any replacement or revocation. Record only non-sensitive acknowledgement before acceptance. This change performs no external remediation or history rewrite. If a change needs correction, fix forward with external inputs and keep seeding off. Never restore exposed defaults or keys.
+## Owner acknowledgement
+
+On 1 January 2027 the product owner confirmed that the legacy SQL Server environment is obsolete and requires no data recovery or migration. Retire all legacy database and seed credentials. Never reuse legacy JWT signing material, TLS certificates or private keys. Start local development with a clean database and freshly generated credentials.
+
+The owner reports that the legacy Azure application resources have been deleted and confirms that Cloudinary is no longer required. Keep deployment disabled and leave the photo integration unconfigured. Resource deletion and external credential revocation have not been independently verified.
+
+**Private owner follow-up.** Check for password reuse and remaining external access, including provider credentials and signing or certificate trust. Arrange any necessary revocation or replacement and retain evidence privately. Earlier commits, deletion diffs, clones and artefacts can still contain sensitive material. Never reproduce or test it. Fix forward with fresh inputs and seeding off. This change performs no external remediation or history rewrite.
 
 ## Startup and seed failures
 
