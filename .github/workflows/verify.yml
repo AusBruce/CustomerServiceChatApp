@@ -1,0 +1,115 @@
+name: Phase 1 verification
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  repository:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check change scope, links and Markdown
+        id: scope
+        run: python3 -B scripts/verify_change.py
+      - name: Check security and delivery invariants
+        run: |
+          python3 -B -c 'from scripts.security.verify import run, scan, ignores, Path; ignores(); scan(Path("."), run("git", "ls-files", "-z").decode().split(chr(0))[:-1])'
+          python3 -B docs/backlog/backlog.py
+          python3 -B -m unittest discover -s docs/sprints
+          python3 -B -m unittest discover -s scripts
+      - name: Validate verification workflow
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 2 -o lint.tgz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  lint.tgz' | sha256sum --check
+          tar -xzf lint.tgz actionlint
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/actionlint" .github/workflows/verify.yml
+
+  backend:
+    needs: repository
+    if: needs.repository.outputs.full != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            8.0.404
+            10.0.405
+      - name: Locked restore, Release build and isolated startup checks
+        run: |
+          if [ ! -f global.json ]; then
+            dotnet new globaljson --sdk-version 10.0.405 --roll-forward disable
+          fi
+          dotnet --version
+          dotnet restore DatingApp.sln --locked-mode
+          dotnet build DatingApp.sln -c Release --no-restore
+          dotnet restore scripts/security/Checks.csproj
+          python3 -B scripts/security/verify.py
+      - name: Rehearse local SQL setup on native x64
+        run: |
+          python3 scripts/local.py check
+          python3 scripts/local.py start
+          trap 'python3 scripts/local.py remove' EXIT
+          python3 scripts/local.py ready
+          python3 scripts/local.py setup
+          python3 scripts/local.py verify
+          python3 scripts/smoke_api.py
+          python3 scripts/local.py stop
+          python3 scripts/local.py start
+          python3 scripts/local.py ready
+          python3 scripts/local.py verify
+      - name: Testcontainers, HTTP, SignalR and cold starts
+        run: python3 -B scripts/test_backend.py
+      - name: Report backend coverage
+        run: python3 -B scripts/coverage_report.py backend
+
+  frontend:
+    needs: repository
+    if: needs.repository.outputs.full != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '20.20.2'
+          package-manager-cache: false
+      - name: Locked install, TypeScript and production build
+        working-directory: client
+        run: |
+          npm ci --no-audit --no-fund
+          node_modules/.bin/tsc -p tsconfig.app.json --noEmit
+          node_modules/.bin/tsc -p tsconfig.spec.json --noEmit
+          npm run build -- --configuration production --output-path dist/verification
+      - name: Chrome Headless with non-empty discovery
+        working-directory: client
+        run: npm run test:ci
+      - name: Report frontend coverage
+        run: python3 -B scripts/coverage_report.py frontend
