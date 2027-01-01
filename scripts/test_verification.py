@@ -16,6 +16,11 @@ class Verification(unittest.TestCase):
             self.assertTrue(needs_build(['README.md', mixed]))
         self.assertTrue(needs_build([]))
 
+    def test_only_explicit_docs_output_skips_jobs(self):
+        workflow = Path('.github/workflows/verify.yml').read_text()
+        conditions = [line.strip() for line in workflow.splitlines() if 'needs.repository.outputs.full' in line]
+        self.assertEqual(conditions, ["if: needs.repository.outputs.full != 'false'"] * 2)
+
     def test_markdown(self):
         with tempfile.TemporaryDirectory(dir='.') as tmp:
             path = Path(tmp, 'readme.md')
