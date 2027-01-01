@@ -65,9 +65,10 @@ def lookup(number):
                 '){merged baseRefName headRefName title mergeCommit{oid}}')['pullRequest']
 
 
-def workflow():
+def workflow(accepted_at):
     text = (here/'sprint-01/tracking.md').read_text(encoding='utf8')
-    status = transitions(text, {key: 'Ready' for key in selected}, b.base, lookup, delivery)
+    status = transitions(text, {key: 'Ready' for key in selected}, b.base, lookup, delivery,
+                         accepted_at=accepted_at)
     totals(text, selected, status, b.base)
     return status
 
@@ -83,13 +84,15 @@ assert set(b.mapping) == set(b.records)
 assert len(b.phases) == 90 and len(b.increments) == 123
 assert {p: sum(t.points for t in b.tickets.values() if t.release == p)
         for p in ('P0', 'P1')} == {'P0': 157, 'P1': 176}
-status = workflow()
+accepted_at = {}
+status = workflow(accepted_at)
 for filename, planned in forecasts.items():
     check_forecast(planned, {k: b.tickets[k[3:]].points for k in planned}, status,
                    {'phase-1.md': 17, 'phase-2.md': 23}[filename])
     status.update(transitions((here/filename).read_text(encoding='utf8'),
                               dict.fromkeys(planned, 'Backlog'), b.base, lookup, delivery,
-                              {k: ['CS-'+d for d in b.tickets[k[3:]].deps] for k in planned}, status))
+                              {k: ['CS-'+d for d in b.tickets[k[3:]].deps] for k in planned},
+                              status, accepted_at))
     future.update(planned)
 for key, (number, points) in selected.items():
     t = b.tickets[key[3:]]

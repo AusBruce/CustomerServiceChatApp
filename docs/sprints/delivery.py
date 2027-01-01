@@ -11,7 +11,7 @@ def check_forecast(planned, points, earlier, expected):
         assert sum(points[k] for k, n in planned.items() if n == sprint_number) <= 7
 
 
-def transitions(text, initial, base, lookup, delivery, deps=None, earlier=None):
+def transitions(text, initial, base, lookup, delivery, deps=None, earlier=None, accepted_at=None):
     allowed = {'Backlog': {'Ready', 'Blocked'}, 'Ready': {'In Progress', 'Blocked'},
                'In Progress': {'In Review', 'Blocked'}, 'In Review': {'In Progress', 'Blocked', 'Done'},
                'Blocked': {'Ready'}}
@@ -28,7 +28,10 @@ def transitions(text, initial, base, lookup, delivery, deps=None, earlier=None):
         assert when.tzinfo and when.utcoffset() == when.astimezone(ZoneInfo('Australia/Melbourne')).utcoffset()
         assert (previous is None or previous <= when) and proof.strip() not in ('', '—'), row
         previous = when
-        waiting = [d for d in (deps or {}).get(key, []) if status.get(d, (earlier or {}).get(d)) != 'Done']
+        # A later acceptance in another phase cannot clear a historical dependency.
+        waiting = [d for d in (deps or {}).get(key, [])
+                   if status.get(d, (earlier or {}).get(d)) != 'Done'
+                   or (accepted_at is not None and d in accepted_at and accepted_at[d] > when)]
         if waiting and new in ('In Progress', 'In Review'):
             assert re.search(r"\bprovisional\b", proof, re.I), row
             assert all(re.search(r"\b" + re.escape(d) + r"\b", proof) for d in waiting), row
@@ -45,6 +48,8 @@ def transitions(text, initial, base, lookup, delivery, deps=None, earlier=None):
                 assert info['merged'] and info['baseRefName'] == 'main', row
                 assert info['mergeCommit']['oid'] in proof, row
                 assert re.search(r'\b' + key + r'\b', info['headRefName'] + ' ' + info['title']), row
+                if accepted_at is not None:
+                    accepted_at[key] = when
         status[key] = new
     return status
 

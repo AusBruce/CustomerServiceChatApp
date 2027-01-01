@@ -32,6 +32,9 @@ If a predecessor waits, preserve its PR, advance independent checks and retest a
 | CS-012 | In Progress | In Review | 2027-01-01T21:14:21+11:00 · [PR #120](https://github.com/AusBruce/CustomerServiceChatApp/pull/120) provisional on CS-011. Regression reproduced and fixed in 2127d83. All eight script tests passed. |
 | CS-010 | In Review | Done | 2027-01-01T22:08:03+11:00 · [PR #118](https://github.com/AusBruce/CustomerServiceChatApp/pull/118) merged into main f7e3b73eb1c323c30177c46d4deaec4eea3987fa. Pinned SQL fixture rehearsed on native x64. |
 | CS-013 | In Review | Done | 2027-01-01T22:08:08+11:00 · [PR #118](https://github.com/AusBruce/CustomerServiceChatApp/pull/118) merged into main f7e3b73eb1c323c30177c46d4deaec4eea3987fa. CS-010 accepted, repeated startup preserves rows. |
+| CS-014 | In Review | Done | 2027-01-01T23:27:52+11:00 · [PR #123](https://github.com/AusBruce/CustomerServiceChatApp/pull/123) merged into main 62ac9afe7c6f1393ee1d14b956c5e66db8fcb09d. Case-sensitive production build and four Chrome specs passed. |
+| CS-011 | In Review | Done | 2027-01-01T23:27:55+11:00 · [PR #123](https://github.com/AusBruce/CustomerServiceChatApp/pull/123) merged into main 62ac9afe7c6f1393ee1d14b956c5e66db8fcb09d. Seven xUnit cases passed with SQL Server and two managed hub clients. |
+| CS-012 | In Review | Done | 2027-01-01T23:27:59+11:00 · [PR #123](https://github.com/AusBruce/CustomerServiceChatApp/pull/123) merged into main 62ac9afe7c6f1393ee1d14b956c5e66db8fcb09d. Three read-only jobs passed. Both negative and docs-only controls behaved as expected. |
 
 ## Original handoff
 
@@ -61,4 +64,13 @@ The owner merged #118 into main, #119 into the #118 branch and #120 into the #11
 
 [All three jobs](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53129417935) passed on a checkout identical to independently reviewed head `694da50`. The API source, SQL fixture and startup code are unchanged from merged #118. Native Linux x64 verified named setup and removal, repeat refusal, missing schema, HTTPS denial and preservation across restarts. Seven SQL and guard cases passed with 1250/2257 measured lines, including managed SignalR Long Polling. Four Chrome specs passed with 56/471 lines. Four Sprint and eight script tests passed.
 
-Sprint 1 stays at 7/7. CS-010 and CS-013 earned 6 of the next 17 points in their existing allocation. CS-014, CS-011 and CS-012 remain In Review with 11 points withheld. The owner must approve and merge #123. Verify its resulting main tree and accept those Issues in dependency order. [Phase 2](phase-2.md) is authorised provisionally.
+The owner merged #123 at `62ac9afe7c6f1393ee1d14b956c5e66db8fcb09d` at 23:25:13 Melbourne time. Its tree matches the reviewed head and CI checkout `fa5b366`. Independent recheck confirmed all 24 paths, including the verification workflow, with no change to the four Sprint documents. CS-014, CS-011 and CS-012 were accepted in dependency order.
+
+| Allocation | Accepted |
+| --- | ---: |
+| Original Sprint 1 · CS-008, CS-009, CS-015 | 7 |
+| Previously accepted · CS-010, CS-013 | 6 |
+| #123 · CS-014, CS-011, CS-012 | 11 |
+| **Engineering foundation** | **24** |
+
+All 17 follow-on points remain in their planned iterations. [Phase 2](phase-2.md) is tracked separately.
