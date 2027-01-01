@@ -1,17 +1,17 @@
-name: Phase 1 verification
+name: Provisional SQL verification (never merge)
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+  push:
+    branches: [ci/CS-016-CS-017-provisional-verification]
 
 permissions:
   contents: read
 
 concurrency:
-  group: verify-${{ github.event.pull_request.number }}
+  group: provisional-sql-check
   cancel-in-progress: true
 
 env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+  BASE_SHA: 694da50c67bbc13338156fc5105133790f0309a7
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   NG_CLI_ANALYTICS: 'false'
 
