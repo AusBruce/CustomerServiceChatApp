@@ -8,7 +8,6 @@ import { PaginationModule } from 'ngx-bootstrap/pagination';
 
 @Component({
   selector: 'app-lists',
-    standalone: true,
     templateUrl: './lists.component.html',
     styleUrl: './lists.component.css',
     imports: [ButtonsModule, FormsModule, MemberCardComponent, PaginationModule]

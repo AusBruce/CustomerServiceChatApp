@@ -4,7 +4,6 @@ import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } fro
 import { BsDatepickerConfig, BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 @Component({
   selector: 'app-date-picker',
-  standalone: true,
   imports: [BsDatepickerModule, NgIf, ReactiveFormsModule],
   templateUrl: './date-picker.component.html',
   styleUrl: './date-picker.component.css'

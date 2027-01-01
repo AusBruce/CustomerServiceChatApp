@@ -9,7 +9,6 @@ import { MembersService } from '../../_services/members.service';
 
 @Component({
   selector: 'app-photo-editor',
-  standalone: true,
   imports: [NgIf,NgFor, NgStyle, NgClass,FileUploadModule,DecimalPipe],
   templateUrl: './photo-editor.component.html',
   styleUrl: './photo-editor.component.css'

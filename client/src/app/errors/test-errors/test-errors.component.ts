@@ -4,7 +4,6 @@ import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-test-errors',
-  standalone: true,
   imports: [],
   templateUrl: './test-errors.component.html',
   styleUrl: './test-errors.component.css'

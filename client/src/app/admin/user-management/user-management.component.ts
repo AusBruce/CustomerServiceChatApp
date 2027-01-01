@@ -5,7 +5,6 @@ import { BsModalRef, BsModalService, ModalOptions } from 'ngx-bootstrap/modal';
 import { RolesModalComponent } from '../../modals/roles-modal/roles-modal.component';
 @Component({
   selector: 'app-user-management',
-  standalone: true,
   imports: [],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.css'

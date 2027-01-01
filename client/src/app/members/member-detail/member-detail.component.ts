@@ -15,7 +15,6 @@ import { HubConnectionState } from '@microsoft/signalr';
 
 @Component({
     selector: 'app-member-detail',
-    standalone: true,
     templateUrl: './member-detail.component.html',
     styleUrl: './member-detail.component.css',
     imports: [TabsModule, GalleryModule, TimeagoModule, DatePipe, MemberMessagesComponent]

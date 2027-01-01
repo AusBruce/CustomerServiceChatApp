@@ -4,7 +4,6 @@ import { ControlValueAccessor, Form, FormControl, NgControl, ReactiveFormsModule
 
 @Component({
   selector: 'app-text-input',
-  standalone: true,
   imports: [NgIf,ReactiveFormsModule],
   templateUrl: './text-input.component.html',
   styleUrl: './text-input.component.css'

@@ -11,7 +11,6 @@ import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-member-edit',
-  standalone: true,
   imports: [TabsModule, FormsModule, PhotoEditorComponent,DatePipe,TimeagoModule],
   templateUrl: './member-edit.component.html',
   styleUrl: './member-edit.component.css'
