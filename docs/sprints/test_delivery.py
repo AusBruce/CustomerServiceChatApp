@@ -1,5 +1,5 @@
 import unittest
-from delivery import transitions, totals
+from delivery import check_forecast, transitions, totals
 
 
 class Delivery(unittest.TestCase):
@@ -15,6 +15,15 @@ class Delivery(unittest.TestCase):
     start = [(k, 'Ready', 'In Progress', 'started') for k in ('CS-009', 'CS-015')]
     review = [(k, 'In Progress', 'In Review', 'repo/pull/1') for k in ('CS-009', 'CS-015')]
     done = [('CS-009', 'In Review', 'Done', 'repo/pull/1 abc')]
+
+    def test_forecasts_preserve_earlier_work_totals_and_capacity(self):
+        planned = {'CS-016': 6, 'CS-017': 7}
+        points = {'CS-016': 5, 'CS-017': 3}
+        earlier = {'CS-015': 'Done'}
+        check_forecast(planned, points, earlier, 8)
+        self.assertRaises(AssertionError, check_forecast, planned, points, earlier, 7)
+        self.assertRaises(AssertionError, check_forecast, planned, points, {'CS-016': 'Done'}, 8)
+        self.assertRaises(AssertionError, check_forecast, dict.fromkeys(planned, 6), points, earlier, 8)
 
     def test_grouped(self):
         self.assertEqual(self.check(self.start+self.review+self.done),

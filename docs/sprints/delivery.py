@@ -4,6 +4,13 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 
+def check_forecast(planned, points, earlier, expected):
+    assert earlier.keys().isdisjoint(planned)
+    assert sum(points[k] for k in planned) == expected
+    for sprint_number in set(planned.values()):
+        assert sum(points[k] for k, n in planned.items() if n == sprint_number) <= 7
+
+
 def transitions(text, initial, base, lookup, delivery, deps=None, earlier=None):
     allowed = {'Backlog': {'Ready', 'Blocked'}, 'Ready': {'In Progress', 'Blocked'},
                'In Progress': {'In Review', 'Blocked'}, 'In Review': {'In Progress', 'Blocked', 'Done'},
