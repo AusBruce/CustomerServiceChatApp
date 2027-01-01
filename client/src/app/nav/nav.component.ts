@@ -25,7 +25,11 @@ login(){
       this.router.navigateByUrl('/members')
    
     },
-    error: error =>this.notifications.error(error.error)
+    error: response => {
+      // The interceptor already reports the status. Only add a textual login reason.
+      const reason = response?.error;
+      if (typeof reason === 'string' && reason.trim()) this.notifications.error(reason);
+    }
   })
 }
 

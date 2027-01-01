@@ -136,7 +136,15 @@ describe('Legacy client contracts', () => {
     expect(request.request.headers.has('Authorization')).toBeFalse();
     request.flush('Invalid login', { status: 401, statusText: 'Unauthorized' });
     fixture.detectChanges();
-    expect(notice.calls.first().args[0]).toBe('Unauthorised');
+    expect(notice.calls.allArgs()).toEqual([['Unauthorised', 401], ['Invalid login']]);
+    for (const body of [null, { status: 401, title: 'Unauthorized' }, '   ']) {
+      notice.calls.reset();
+      submit.click();
+      http.expectOne({ method: 'POST', url: 'api/account/login' })
+        .flush(body, { status: 401, statusText: 'Unauthorized' });
+      fixture.detectChanges();
+      expect(notice).toHaveBeenCalledOnceWith('Unauthorised', 401);
+    }
     expect(navigate).not.toHaveBeenCalled();
     expect(nav.querySelector('form')).not.toBeNull();
     expect(TestBed.inject(AccountService).currentUser()).toBeNull();
