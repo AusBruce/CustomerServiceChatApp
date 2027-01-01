@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Member } from '../../_models/member';
@@ -17,6 +17,7 @@ import { HubConnectionState } from '@microsoft/signalr';
     selector: 'app-member-detail',
     templateUrl: './member-detail.component.html',
     styleUrl: './member-detail.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TabsModule, GalleryModule, TimeagoModule, DatePipe, MemberMessagesComponent]
 })
 export class MemberDetailComponent implements OnInit, OnDestroy {

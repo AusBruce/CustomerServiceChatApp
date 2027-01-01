@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { LikesService } from '../_services/likes.service';
 import { ButtonsModule } from 'ngx-bootstrap/buttons';
 import { FormsModule } from '@angular/forms';
@@ -10,6 +10,7 @@ import { PaginationModule } from 'ngx-bootstrap/pagination';
   selector: 'app-lists',
     templateUrl: './lists.component.html',
     styleUrl: './lists.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ButtonsModule, FormsModule, MemberCardComponent, PaginationModule]
 })
 

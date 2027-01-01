@@ -1,20 +1,22 @@
 import { HttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { ToastrService } from 'ngx-toastr';
-import { firstValueFrom } from 'rxjs';
-import { ConfirmService } from './_services/confirm.service';
+import { firstValueFrom, of } from 'rxjs';
 import { AccountService } from './_services/account.service';
 import { BusyService } from './_services/busy.service';
+import { ConfirmService } from './_services/confirm.service';
+import { MessageService } from './_services/message.service';
 import { appConfig } from './app.config';
 import { TestErrorsComponent } from './errors/test-errors/test-errors.component';
 import { HomeComponent } from './home/home.component';
+import { MemberDetailComponent } from './members/member-detail/member-detail.component';
 import { PhotoEditorComponent } from './members/photo-editor/photo-editor.component';
-import { NavComponent } from './nav/nav.component';
-import { RegisterComponent } from './register/register.component';
 import { MessagesComponent } from './messages/messages.component';
+import { NavComponent } from './nav/nav.component';
+import { Notifications } from './notifications';
+import { RegisterComponent } from './register/register.component';
 
 describe('Legacy client contracts', () => {
   beforeEach(() => {
@@ -26,7 +28,7 @@ describe('Legacy client contracts', () => {
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
   it('keeps the public route and refuses anonymous message navigation', async () => {
-    const notice = spyOn(TestBed.inject(ToastrService), 'error');
+    const notice = spyOn(TestBed.inject(Notifications), 'error');
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/', HomeComponent);
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Find your match');
@@ -87,6 +89,8 @@ describe('Legacy client contracts', () => {
     }], { headers: { Pagination: JSON.stringify({ currentPage: 1, itemsPerPage: 5, totalItems: 6 }) } });
     await fixture.whenStable();
     fixture.detectChanges();
+    // Flush NgModel's deferred write before paging. Timeago keeps a timer active.
+    await Promise.resolve();
     const row = fixture.nativeElement.querySelector('tbody tr') as HTMLElement;
     expect(row.textContent).toContain('Sample message');
     const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
@@ -96,13 +100,14 @@ describe('Legacy client contracts', () => {
     next.click();
     const second = TestBed.inject(HttpTestingController).expectOne(req =>
       req.url === 'api/messages' && req.params.get('pageNumber') === '2');
+    await Promise.resolve();
     second.flush([]);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('h3').textContent).toContain('No messages');
   });
 
   it('shows required login fields before posting and keeps the form on rejection', async () => {
-    const notice = spyOn(TestBed.inject(ToastrService), 'error');
+    const notice = spyOn(TestBed.inject(Notifications), 'error');
     const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl');
     const fixture = TestBed.createComponent(NavComponent);
     fixture.detectChanges();
@@ -141,7 +146,7 @@ describe('Legacy client contracts', () => {
     const busy = TestBed.inject(BusyService);
     const start = spyOn(busy, 'busy');
     const finish = spyOn(busy, 'idle');
-    const notice = spyOn(TestBed.inject(ToastrService), 'error');
+    const notice = spyOn(TestBed.inject(Notifications), 'error');
     const token = crypto.randomUUID();
     TestBed.inject(AccountService).currentUser.set({
       token, username: 'example', knownAs: 'Example', roles: ['Member'], gender: '', photoUrl: ''
@@ -166,5 +171,33 @@ describe('Legacy client contracts', () => {
     expect(document.querySelector('.modal-title')?.textContent).toContain('Test confirmation');
     document.querySelector<HTMLButtonElement>('.modal-footer .btn-danger')!.click();
     expect(await result).toBeFalse();
+  });
+
+  it('opens a member message tab once and disconnects on leaving it', () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: {
+        data: of({ member: { userName: 'sample', photos: [], lastActive: new Date() } }),
+        paramMap: of({}),
+        queryParams: of({})
+      }
+    });
+    TestBed.inject(AccountService).currentUser.set({
+      username: 'example', knownAs: 'Example', roles: ['Member'], gender: '', photoUrl: '', token: ''
+    });
+    const service = TestBed.inject(MessageService);
+    const connect = spyOn(service, 'createHubConnection');
+    const disconnect = spyOn(service, 'stopHubConnection');
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const fixture = TestBed.createComponent(MemberDetailComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.selectTab('Messages');
+    fixture.detectChanges();
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(connect.calls.first().args[1]).toBe('sample');
+    expect(navigate.calls.mostRecent().args[1]?.queryParams?.['tab']).toBe('Messages');
+    disconnect.calls.reset();
+    fixture.componentInstance.selectTab('Interests');
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(navigate.calls.mostRecent().args[1]?.queryParams?.['tab']).toBe('Interests');
   });
 });

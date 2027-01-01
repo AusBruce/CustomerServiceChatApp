@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { Member } from '../../_models/member';
 import { RouterLink } from '@angular/router';
 import { LikesService } from '../../_services/likes.service';
@@ -8,6 +8,7 @@ import { PresenceService } from '../../_services/presence.service';
   selector: 'app-member-card',
   imports: [RouterLink],
   templateUrl: './member-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './member-card.component.css'
 })
 export class MemberCardComponent {

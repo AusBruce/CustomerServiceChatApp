@@ -1,4 +1,4 @@
-import {Component, OnInit, inject, input, output} from '@angular/core';
+import {Component, OnInit, inject, input, output, ChangeDetectionStrategy} from '@angular/core';
 import { Member } from '../../_models/member';
 import { DecimalPipe, NgClass, NgStyle } from '@angular/common';
 import { FileUploadModule, FileUploader } from 'ng2-file-upload';
@@ -11,6 +11,7 @@ import { MembersService } from '../../_services/members.service';
   selector: 'app-photo-editor',
   imports: [NgStyle, NgClass, FileUploadModule, DecimalPipe],
   templateUrl: './photo-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './photo-editor.component.css'
 })
 export class PhotoEditorComponent {

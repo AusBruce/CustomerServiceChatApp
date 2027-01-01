@@ -1,4 +1,4 @@
-import { AfterViewChecked, Component, ViewChild, inject, input } from '@angular/core';
+import { AfterViewChecked, Component, ViewChild, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { MessageService } from '../../_services/message.service';
 import { TimeagoModule } from 'ngx-timeago';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -7,6 +7,7 @@ import { FormsModule, NgForm } from '@angular/forms';
   selector: 'app-member-messages',
   imports: [TimeagoModule, FormsModule],
   templateUrl: './member-messages.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './member-messages.component.css'
 })
 export class MemberMessagesComponent implements AfterViewChecked {

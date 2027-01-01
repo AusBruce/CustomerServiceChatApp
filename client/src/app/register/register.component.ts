@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject,  OnInit,  output,  } from '@angular/core';
+import { Component, EventEmitter, inject, OnInit, output, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { AccountService } from '../_services/account.service';
 import { passwordStrengthValidator } from '../_validators/password-strength.validator';
@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
   selector: 'app-register',
   imports: [ReactiveFormsModule, TextInputComponent, DatePickerComponent],
   templateUrl: './register.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './register.component.css'
 })
 export class RegisterComponent implements OnInit {

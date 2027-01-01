@@ -40,10 +40,10 @@
     </div>
 
 
-    @if (uploader?.queue?.length) {
+    @if (uploader && uploader.queue.length) {
       <div class="col-md-9" style="margin-bottom: 40px">
         <h3>Upload queue</h3>
-        <p>Queue length: {{ uploader?.queue?.length }}</p>
+        <p>Queue length: {{ uploader.queue.length }}</p>
         <table class="table">
           <thead>
             <tr>
@@ -52,11 +52,11 @@
             </tr>
           </thead>
           <tbody>
-            @for (item of uploader?.queue; track item) {
+            @for (item of uploader.queue; track item) {
               <tr>
-                <td><strong>{{ item?.file?.name }}</strong></td>
-                @if (uploader?.options?.isHTML5) {
-                  <td nowrap>{{ item?.file?.size/1024/1024 | number:'.2' }} MB</td>
+                <td><strong>{{ item.file.name }}</strong></td>
+                @if (uploader.options.isHTML5) {
+                  <td nowrap>{{ item.file.size/1024/1024 | number:'.2' }} MB</td>
                 }
               </tr>
             }
@@ -66,19 +66,19 @@
           <div>
             Queue progress:
             <div class="progress">
-              <div class="progress-bar" role="progressbar" [ngStyle]="{ 'width': uploader?.progress + '%' }"></div>
+              <div class="progress-bar" role="progressbar" [ngStyle]="{ 'width': uploader.progress + '%' }"></div>
             </div>
           </div>
           <button type="button" class="btn btn-success btn-s"
-            (click)="uploader?.uploadAll()" [disabled]="!uploader?.getNotUploadedItems()?.length">
+            (click)="uploader.uploadAll()" [disabled]="!uploader.getNotUploadedItems().length">
             <span class="fa fa-upload"></span> Upload all
           </button>
           <button type="button" class="btn btn-warning btn-s"
-            (click)="uploader?.cancelAll()" [disabled]="!uploader?.isUploading">
+            (click)="uploader.cancelAll()" [disabled]="!uploader.isUploading">
             <span class="fa fa-ban"></span> Cancel all
           </button>
           <button type="button" class="btn btn-danger btn-s"
-            (click)="uploader?.clearQueue()" [disabled]="!uploader?.queue?.length">
+            (click)="uploader.clearQueue()" [disabled]="!uploader.queue.length">
             <span class="fa fa-trash"></span> Remove all
           </button>
         </div>

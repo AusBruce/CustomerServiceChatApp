@@ -1,10 +1,11 @@
-import { Component, input, Self } from '@angular/core';
+import { Component, input, Self, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, Form, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-text-input',
   imports: [ReactiveFormsModule],
   templateUrl: './text-input.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './text-input.component.css'
 })
 export class TextInputComponent implements ControlValueAccessor {

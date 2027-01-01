@@ -1,4 +1,4 @@
-import { Component,  } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RegisterComponent } from "../register/register.component";
 
 
@@ -6,6 +6,7 @@ import { RegisterComponent } from "../register/register.component";
   selector: 'app-home',
   imports: [RegisterComponent],
   templateUrl: './home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.component.css'
 })
 export class HomeComponent  {
