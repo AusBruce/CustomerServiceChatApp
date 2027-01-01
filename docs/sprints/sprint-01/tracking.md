@@ -9,14 +9,14 @@
 | Implementation | Points | Status | Implementation PR | Verification evidence |
 | --- | ---: | --- | --- | --- |
 | [CS-008](https://github.com/AusBruce/CustomerServiceChatApp/issues/24) | 3 | Done | [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) | [Repository safety checks](../../security/repository-safety.md) |
-| [CS-009](https://github.com/AusBruce/CustomerServiceChatApp/issues/25) | 2 | In Review | [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) | [Walkthroughs](../../../CONTRIBUTING.md#walkthroughs) |
-| [CS-015](https://github.com/AusBruce/CustomerServiceChatApp/issues/26) | 2 | In Review | [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) | [Matrix](../../architecture/compatibility.md) |
+| [CS-009](https://github.com/AusBruce/CustomerServiceChatApp/issues/25) | 2 | Done | [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) | [Walkthroughs](../../../CONTRIBUTING.md#walkthroughs) |
+| [CS-015](https://github.com/AusBruce/CustomerServiceChatApp/issues/26) | 2 | Done | [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) | [Matrix](../../architecture/compatibility.md) |
 
 | Original | Added | Removed | Current | Completed | Remaining |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 7 | 0 | 0 | 7 | 3 | 4 |
+| 7 | 0 | 0 | 7 | 7 | 0 |
 
-CS-008 passed post-merge review. Owner follow-up for external revocation remains private. The remaining four points await acceptance.
+CS-008 passed post-merge review. Owner follow-up for external revocation remains private. The remaining four points were accepted after independent review and verified merge of #117.
 
 ## Status transitions
 
@@ -39,6 +39,8 @@ Append a row per change, in order. Include timestamp with offset and link the de
 | CS-015 | In Review | In Progress | 2027-01-01T20:39:22+11:00 · Independent review requested runtime licence findings. |
 | CS-009 | In Progress | In Review | 2027-01-01T20:39:23+11:00 · [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) exact ID and word regressions passed. |
 | CS-015 | In Progress | In Review | 2027-01-01T20:39:24+11:00 · [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) runtime and provider licences checked. |
+| CS-009 | In Review | Done | 2027-01-01T20:42:23+11:00 · [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) f6c4773b74b62e101cf64f32fee9bc28cb984358 matches [accepted head](https://github.com/AusBruce/CustomerServiceChatApp/pull/117#issuecomment-8278163576). |
+| CS-015 | In Review | Done | 2027-01-01T20:42:26+11:00 · [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) f6c4773b74b62e101cf64f32fee9bc28cb984358 matches [accepted head](https://github.com/AusBruce/CustomerServiceChatApp/pull/117#issuecomment-8278163576). |
 
 ## Scope changes
 
