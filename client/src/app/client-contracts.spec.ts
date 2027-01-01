@@ -8,6 +8,7 @@ import { TestErrorsComponent } from './errors/test-errors/test-errors.component'
 import { HomeComponent } from './home/home.component';
 import { PhotoEditorComponent } from './members/photo-editor/photo-editor.component';
 import { RegisterComponent } from './register/register.component';
+import { MessagesComponent } from './messages/messages.component';
 
 describe('Legacy client contracts', () => {
   beforeEach(() => {
@@ -66,5 +67,31 @@ describe('Legacy client contracts', () => {
     const photo = { id: 42, url: 'assets/user.png', isMain: false };
     uploader.onSuccessItem(uploader.queue[0], JSON.stringify(photo), 200, {});
     expect(changed).toHaveBeenCalledOnceWith({ photos: [photo] });
+  });
+
+  it('renders the asynchronous inbox result and links to the sender thread', async () => {
+    const fixture = TestBed.createComponent(MessagesComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('h3').textContent).toContain('No messages');
+    const request = TestBed.inject(HttpTestingController).expectOne(req =>
+      req.method === 'GET' && req.url === 'api/messages' && req.params.get('Container') === 'Inbox');
+    expect(request.request.params.get('pageNumber')).toBe('1');
+    request.flush([{
+      id: 42, content: 'Sample message', senderUsername: 'sample', messageSent: new Date().toISOString()
+    }], { headers: { Pagination: JSON.stringify({ currentPage: 1, itemsPerPage: 5, totalItems: 6 }) } });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector('tbody tr') as HTMLElement;
+    expect(row.textContent).toContain('Sample message');
+    const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+    row.click();
+    expect(navigate.calls.mostRecent().args[0].toString()).toBe('/members/sample?tab=Messages');
+    const next = fixture.nativeElement.querySelector('pagination .pagination-next a') as HTMLElement;
+    next.click();
+    const second = TestBed.inject(HttpTestingController).expectOne(req =>
+      req.url === 'api/messages' && req.params.get('pageNumber') === '2');
+    second.flush([]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('h3').textContent).toContain('No messages');
   });
 });
