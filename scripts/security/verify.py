@@ -93,6 +93,7 @@ def ignores():
 
 
 def compose(root, env):
+    env = {**env, "CS_FIXTURE": "cs" + secrets.token_hex(6)}
     empty = root / "empty.env"
     empty.touch()
     args = ["docker", "compose", "--env-file", str(empty), "-f", "docker-compose.yml", "config", "--quiet"]
