@@ -1,5 +1,5 @@
 import unittest
-from delivery import transitions, totals
+from delivery import check_forecast, transitions, totals
 
 
 class Delivery(unittest.TestCase):
@@ -15,6 +15,34 @@ class Delivery(unittest.TestCase):
     start = [(k, 'Ready', 'In Progress', 'started') for k in ('CS-009', 'CS-015')]
     review = [(k, 'In Progress', 'In Review', 'repo/pull/1') for k in ('CS-009', 'CS-015')]
     done = [('CS-009', 'In Review', 'Done', 'repo/pull/1 abc')]
+
+    def test_forecasts_preserve_earlier_work_totals_and_capacity(self):
+        planned = {'CS-016': 6, 'CS-017': 7}
+        points = {'CS-016': 5, 'CS-017': 3}
+        earlier = {'CS-015': 'Done'}
+        check_forecast(planned, points, earlier, 8)
+        self.assertRaises(AssertionError, check_forecast, planned, points, earlier, 7)
+        self.assertRaises(AssertionError, check_forecast, planned, points, {'CS-016': 'Done'}, 8)
+        self.assertRaises(AssertionError, check_forecast, dict.fromkeys(planned, 6), points, earlier, 8)
+
+    def test_later_acceptance_does_not_rewrite_provisional_work(self):
+        accepted = {}
+        info = dict(merged=True, baseRefName='main', title='CS-011',
+                    headRefName='tests', mergeCommit={'oid': 'abc'})
+        first = ('## Status transitions\n'
+                 '| CS-011 | In Review | Done | 2027-01-01T23:00:00+11:00 · repo/pull/1 abc |')
+        earlier = transitions(first, {'CS-011': 'In Review'}, 'repo', lambda _: info,
+                              True, accepted_at=accepted)
+        second = ('## Status transitions\n'
+                  '| CS-016 | Backlog | In Progress | 2027-01-01T22:00:00+11:00 · Provisional CS-011 |')
+        args = ({'CS-016': 'Backlog'}, 'repo', None, True, {'CS-016': ['CS-011']}, earlier, accepted)
+        self.assertEqual(transitions(second, *args), {'CS-016': 'In Progress'})
+        self.assertRaises(AssertionError, transitions, second.replace('Provisional', 'Started'), *args)
+        self.assertRaises(AssertionError, transitions, second.replace('22:00', '23:01'), *args)
+        premature = second.replace('Backlog | In Progress', 'In Review | Done').replace(
+            'Provisional CS-011', 'repo/pull/2 def')
+        self.assertRaises(AssertionError, transitions, premature, {'CS-016': 'In Review'}, 'repo',
+                          lambda _: dict(info, title='CS-016', mergeCommit={'oid': 'def'}), *args[3:])
 
     def test_grouped(self):
         self.assertEqual(self.check(self.start+self.review+self.done),
