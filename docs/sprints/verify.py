@@ -1,4 +1,4 @@
-"""Read-only Sprint 1 verification. Run from the checkout with an authenticated gh CLI."""
+"""Read-only Sprint and delivery verification. Run from the checkout with an authenticated gh CLI."""
 import argparse
 from collections import Counter
 from datetime import date, datetime, timedelta
@@ -18,7 +18,7 @@ if not __debug__:
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--delivery', action='store_true',
-                    help='Allow recorded Sprint 1 status transitions and merged CS-007.')
+                    help='Check recorded delivery transitions, forecasts and merged CS-007.')
 delivery = parser.parse_args().delivery
 selected = {'CS-008': (24, 3), 'CS-009': (25, 2), 'CS-015': (26, 2)}
 title = 'Sprint 1 — Repository Safety & Engineering Readiness'
@@ -57,7 +57,7 @@ def pages(source, name, fields):
         after = ',after:' + json.dumps(result['pageInfo']['endCursor'])
 
 
-from delivery import transitions, totals
+from delivery import check_forecast, transitions, totals
 
 
 def lookup(number):
@@ -65,24 +65,35 @@ def lookup(number):
                 '){merged baseRefName headRefName title mergeCommit{oid}}')['pullRequest']
 
 
-def workflow():
+def workflow(accepted_at):
     text = (here/'sprint-01/tracking.md').read_text(encoding='utf8')
-    status = transitions(text, {key: 'Ready' for key in selected}, b.base, lookup, delivery)
+    status = transitions(text, {key: 'Ready' for key in selected}, b.base, lookup, delivery,
+                         accepted_at=accepted_at)
     totals(text, selected, status, b.base)
     return status
 
 
 # Forecasts are separate from Sprint 1. Keep the canonical graph and all live field checks.
-future = {'CS-010': 2, 'CS-013': 2, 'CS-014': 3, 'CS-011': 4, 'CS-012': 5} if delivery else {}
+forecasts = {
+    'phase-1.md': {'CS-010': 2, 'CS-013': 2, 'CS-014': 3, 'CS-011': 4, 'CS-012': 5},
+    'phase-2.md': {'CS-016': 6, 'CS-017': 7, 'CS-018': 7, 'CS-019': 8,
+                   'CS-020': 8, 'CS-021': 9, 'CS-022': 9},
+} if delivery else {}
+future = {}
 assert set(b.mapping) == set(b.records)
 assert len(b.phases) == 90 and len(b.increments) == 123
 assert {p: sum(t.points for t in b.tickets.values() if t.release == p)
         for p in ('P0', 'P1')} == {'P0': 157, 'P1': 176}
-status = workflow()
-if future:
-    status.update(transitions((here/'phase-1.md').read_text(encoding='utf8'),
-                              {key: 'Backlog' for key in future}, b.base, lookup, delivery,
-                              {k: ['CS-'+d for d in b.tickets[k[3:]].deps] for k in future}, status))
+accepted_at = {}
+status = workflow(accepted_at)
+for filename, planned in forecasts.items():
+    check_forecast(planned, {k: b.tickets[k[3:]].points for k in planned}, status,
+                   {'phase-1.md': 17, 'phase-2.md': 23}[filename])
+    status.update(transitions((here/filename).read_text(encoding='utf8'),
+                              dict.fromkeys(planned, 'Backlog'), b.base, lookup, delivery,
+                              {k: ['CS-'+d for d in b.tickets[k[3:]].deps] for k in planned},
+                              status, accepted_at))
+    future.update(planned)
 for key, (number, points) in selected.items():
     t = b.tickets[key[3:]]
     assert b.mapping[key] == f'{b.base}/issues/{number}'
