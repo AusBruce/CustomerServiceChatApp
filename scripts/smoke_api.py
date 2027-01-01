@@ -102,7 +102,19 @@ def main():
                         '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost',
                         '-keyout', str(key), '-out', str(cert)], check=True, capture_output=True)
         context = ssl.create_default_context(cafile=str(cert))
-        if sys.argv[1:] == ['--upgrade']:
+        if sys.argv[1:] == ['--browser']:
+            with host(context, 'scripts/local.py'):
+                result = subprocess.run(['node', 'scripts/browser/verify.cjs'],
+                                        timeout=150, capture_output=True, text=True)
+                if result.returncode:
+                    for line in result.stderr.splitlines():
+                        if line.startswith('Browser check failed during '):
+                            print(line)
+                    sys.exit('Browser rehearsal failed')
+                if not result.stdout.startswith('Browser WebSocket verification passed'):
+                    sys.exit('Missing browser confirmation')
+                print('Browser WebSocket verification passed with two clients and persisted history')
+        elif sys.argv[1:] == ['--upgrade']:
             upgrade(context)
         elif len(sys.argv) == 1:
             with host(context, 'scripts/local.py'):

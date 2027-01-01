@@ -1,17 +1,17 @@
-name: Application verification
+name: Provisional browser rehearsal (never merge)
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+  push:
+    branches: [ci/CS-022-provisional-browser-verification]
 
 permissions:
   contents: read
 
 concurrency:
-  group: verify-${{ github.event.pull_request.number }}
+  group: provisional-browser-check
   cancel-in-progress: true
 
 env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+  BASE_SHA: 694da50c67bbc13338156fc5105133790f0309a7
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   NG_CLI_ANALYTICS: 'false'
 
@@ -67,6 +67,16 @@ jobs:
           dotnet ef migrations has-pending-model-changes --project API --configuration Release --no-build
           dotnet list DatingApp.sln package --vulnerable --include-transitive --no-restore
           python3 -B scripts/security/verify.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Prepare isolated production client and browser driver
+        run: |
+          npm ci --prefix scripts/browser --ignore-scripts --no-audit --no-fund
+          cd client
+          npm ci --no-audit --no-fund
+          npm run build -- --configuration production --output-path dist/verification
       - name: Rehearse local SQL setup on native x64
         run: |
           python3 scripts/local.py check
@@ -76,6 +86,7 @@ jobs:
           python3 scripts/local.py setup
           python3 scripts/local.py verify
           python3 scripts/smoke_api.py
+          python3 scripts/smoke_api.py --browser
           python3 scripts/local.py stop
           python3 scripts/local.py start
           python3 scripts/local.py ready
