@@ -44,7 +44,11 @@ Bundle totals sum separately compressed JS and CSS files using Node zlib. Audit 
 - The Angular 22 production build rejected ngx-toastr 19's removed `ComponentFactoryResolver` import. The published 20.0.5 package requires Angular 21. A local [notification component](../client/src/app/notifications.ts) retains bottom-right success, error and interactive message notices. Exercise text escaping, activation, hover, stacking and expiry. No peer bypass is needed.
 - Check the rendered production output at 390 and 1366 pixels, including direct route refresh, anonymous denial, form feedback, restored member navigation and thread rejoin. The isolated browser rehearsal used an ASP.NET Core 10 test hub with synthetic responses. SQL-backed transport results require a separate combined run.
 
-Compared with Angular 17, the compressed delta is +19,007 bytes (+6.17%). Preserve third-party notices. Angular, CDK, Material and SignalR carry MIT metadata. RxJS and TypeScript use Apache-2.0. The lock also includes other licences including MPL-2.0. No distribution clearance is implied.
+At `f6b8b77`, the final fixes avoid a blank second notice on a non-text 401 and select the Messages tab after its directives register. Direct navigation worked on Angular 17 but selected About on the initial Angular 22 build. The regression test failed before correction. After correction, all 14 Chrome tests passed with 258/525 lines and 31/39 changed lines. Notification activation, WebSocket delivery and rejoining passed against the synthetic hub. The revised bundles measure 1,356,157 bytes and 327,146 compressed, up 19,062 bytes (+6.19%) from Angular 17.
+
+The security scan accepts only the exact reviewed prompt dependency line in the npm lock. Separate tests reject altered values, extra literals and other files. npm still warns about deprecated glob 7 and package installation scripts. Review future changes to those scripts before approval.
+
+Preserve third-party notices. Angular, CDK, Material and SignalR carry MIT metadata. RxJS and TypeScript use Apache-2.0. The lock also includes other licences including MPL-2.0. No distribution clearance is implied.
 
 ### Angular 20 production manifest
 
