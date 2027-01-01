@@ -41,21 +41,37 @@ async function signIn(browser, username, width) {
   return page;
 }
 
-async function thread(page, peer) {
+async function thread(page, peer, expected) {
   stage = 'restored session and peer profile';
   await page.goto(origin + '/members/' + peer);
   await page.getByText('Online now').waitFor();
   stage = 'WebSocket handshake and history';
+  let confirmMessage;
+  const delivered = new Promise(resolve => { confirmMessage = resolve; });
   const history = new Promise(resolve => {
     page.on('websocket', socket => {
       if (new URL(socket.url()).pathname === '/hubs/message')
         socket.on('framereceived', frame => {
-          if (String(frame.payload).includes('ReceiveMessageThread')) resolve();
+          for (const record of String(frame.payload).split('\x1e').filter(Boolean)) {
+            const event = JSON.parse(record);
+            if (event.target === 'ReceiveMessageThread') resolve();
+            if (event.target === 'NewMessage' && event.arguments[0].content === expected) confirmMessage();
+          }
         });
     });
   });
   await page.getByRole('button',{name:'Message', exact:true}).click();
-  await Promise.race([history, new Promise((_, reject) => setTimeout(reject,15000))]);
+  await withinTimeout(history);
+  return {delivered};
+}
+
+async function withinTimeout(check) {
+  let timeout;
+  try {
+    await Promise.race([check, new Promise((_,reject) => {timeout = setTimeout(reject,15000);})]);
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 async function main() {
@@ -66,12 +82,13 @@ async function main() {
   try {
     const first = await signIn(browser,'first',1366);
     const second = await signIn(browser,'second',390);
-    await thread(first,'second');
-    await thread(second,'first');
-    stage = 'two-client delivery';
     const content = randomBytes(12).toString('hex');
+    const a = await thread(first,'second',content);
+    const b = await thread(second,'first',content);
+    stage = 'two-client delivery';
     await first.locator('input[name=messageContent]').fill(content);
     await first.getByRole('button',{name:'Send', exact:true}).click();
+    await withinTimeout(Promise.all([a.delivered, b.delivered]));
     for (const page of [first,second]) await page.getByText(content,{exact:true}).waitFor();
     await thread(second,'first');
     stage = 'reloaded conversation';
