@@ -7,5 +7,3 @@ The repository job checks all changed Markdown paths and local links, whitespace
 Backend verification restores locked packages, builds Release, runs the full offline security suite and rehearses [Compose](security/fixture.md) including stop, restart and removal. [Regression tests](regression.md) then use an independent SQL Testcontainer. The [client](client-verification.md) installs the lock, compiles app and specs, builds production output outside tracked assets and runs Chrome. The retired toolchains are for legacy characterisation only.
 
 Both jobs report measured and changed executable lines against the PR base, plus counts of changed source files absent from instrumentation. A stack layer can have no changed application lines. Review each layer and any missing files separately. No test logs, configuration or coverage files are uploaded. For failure diagnosis reproduce in a clean disposable environment. Do not publish raw exceptions. Exercise an intentional failure only in a throwaway PR and close it unmerged. Recover by reverting CI-only changes with owner approval.
-
-This isolated documentation check expects only the repository job.
