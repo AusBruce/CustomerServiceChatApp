@@ -8,15 +8,15 @@
 
 | Implementation | Points | Status | Implementation PR | Verification evidence |
 | --- | ---: | --- | --- | --- |
-| [CS-008](https://github.com/AusBruce/CustomerServiceChatApp/issues/24) | 3 | In Review | [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) | [Repository safety checks](../../security/repository-safety.md) |
-| [CS-009](https://github.com/AusBruce/CustomerServiceChatApp/issues/25) | 2 | Ready | — | — |
-| [CS-015](https://github.com/AusBruce/CustomerServiceChatApp/issues/26) | 2 | Ready | — | — |
+| [CS-008](https://github.com/AusBruce/CustomerServiceChatApp/issues/24) | 3 | Done | [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) | [Repository safety checks](../../security/repository-safety.md) |
+| [CS-009](https://github.com/AusBruce/CustomerServiceChatApp/issues/25) | 2 | In Progress | — | — |
+| [CS-015](https://github.com/AusBruce/CustomerServiceChatApp/issues/26) | 2 | In Progress | — | — |
 
 | Original | Added | Removed | Current | Completed | Remaining |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 7 | 0 | 0 | 7 | 0 | 7 |
+| 7 | 0 | 0 | 7 | 3 | 4 |
 
-The goal is pending. CS-008 is in independent review after the [owner acknowledgement](../../security/repository-safety.md#owner-acknowledgement). Legacy trust must never be reused. External revocation and password reuse checks remain with the owner. No points have been earned.
+CS-008 passed post-merge review. Owner follow-up for external revocation remains private. The remaining four points await acceptance.
 
 ## Status transitions
 
@@ -30,6 +30,9 @@ Append a row per change, in order. Include timestamp with offset and link the de
 | CS-008 | In Progress | In Review | 2026-12-31T22:42:22+11:00 · [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) includes [e4862c2](https://github.com/AusBruce/CustomerServiceChatApp/commit/e4862c237aa325dbdf54fe8790aecf5159fa3887). SEC-011 to SEC-016 passed. Project status verified. |
 | CS-008 | In Review | In Progress | 2027-01-01T11:04:27+11:00 · [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) owner decision and verification update. |
 | CS-008 | In Progress | In Review | 2027-01-01T11:06:25+11:00 · [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) includes the [owner decision](https://github.com/AusBruce/CustomerServiceChatApp/commit/3e81ff650c77c2463feb4ba68f3962685942f646). Security harness passed. Angular spec compilation still reports TS2339. |
+| CS-009 | Ready | In Progress | 2027-01-01T20:29:16+11:00 · Group A from 6285418, owner amendment. |
+| CS-015 | Ready | In Progress | 2027-01-01T20:29:17+11:00 · Isolated dependency inspection. |
+| CS-008 | In Review | Done | 2027-01-01T20:30:41+11:00 · [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) merged at 6285418a826d424a57727144498efeb567817bbf. Independent agent verified SEC-001–016 and owner disposition. |
 
 ## Scope changes
 

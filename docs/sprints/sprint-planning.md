@@ -6,7 +6,7 @@ Use a seven-calendar-day window in Australia/Melbourne. Begin with available dev
 
 1. Review the [roadmap](release-roadmap.md), actual outcomes and unfinished work. Write one demonstrable goal.
 2. Compare [Sprint Planning](https://github.com/users/AusBruce/projects/2/views/10) with live Issues and [hard dependencies](../backlog/dependencies.md). Recheck the [Ready checklist](../backlog/definition-of-ready.md), including role or data contracts, approval, risks, review size, estimate and measurable tests. An item in a filtered view still needs this check.
-3. Confirm predecessors have landed before dependent work starts. For proposed within-period sequencing, record the prerequisite, fallback and risk explicitly. Never silently substitute work or remove blockers. Prefer fewer complete changes over optimistic loading.
+3. Require landed predecessors for completion. Identify [provisional stacks](../../CONTRIBUTING.md) explicitly. For proposed within-period sequencing, record the prerequisite, fallback and risk explicitly. Never silently substitute work or remove blockers. Prefer fewer complete changes over optimistic loading.
 4. Freeze the original ticket IDs and estimates in the [plan template](templates/sprint-plan.md). Set only the approved implementation items’ Sprint field. Keep them Ready until work actually starts. Check count, total and exclusions with a fresh read.
 5. Use a short progress note when state changes. Review evidence and capture one practical improvement at the end. A standing daily meeting is unnecessary.
 
@@ -20,7 +20,7 @@ At the boundary, record unfinished scope and its cause. Award zero partial credi
 
 ## Sprint 2 candidates · no commitment
 
-These five items are currently Backlog, with no iteration assignment. The sequence follows the [canonical graph](../backlog/product-backlog.md). No future capacity or dates are assumed.
+These five items were initially Backlog with no iteration assignment. The sequence follows the [canonical graph](../backlog/product-backlog.md). No future capacity or dates are assumed.
 
 | Candidate | Points | Required predecessor | Earliest eligibility and alternative |
 | --- | ---: | --- | --- |

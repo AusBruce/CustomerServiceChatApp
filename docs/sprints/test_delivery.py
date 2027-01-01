@@ -1,0 +1,43 @@
+import unittest
+from delivery import transitions, totals
+
+
+class Delivery(unittest.TestCase):
+    def check(self, rows, deps=None, **changes):
+        info = dict(merged=True, baseRefName='main', title='CS-009 CS-015',
+                    headRefName='docs/guide', mergeCommit={'oid': 'abc'})
+        log = '## Status transitions\n' + ''.join(
+            f'| {k} | {a} | {b} | 2027-01-01T12:00:00+11:00 · {proof} |\n'
+            for k, a, b, proof in rows)
+        return transitions(log, dict.fromkeys(['CS-009', 'CS-015'], 'Ready'),
+                           'repo', lambda _: info | changes, True, deps)
+
+    start = [(k, 'Ready', 'In Progress', 'started') for k in ('CS-009', 'CS-015')]
+    review = [(k, 'In Progress', 'In Review', 'repo/pull/1') for k in ('CS-009', 'CS-015')]
+    done = [('CS-009', 'In Review', 'Done', 'repo/pull/1 abc')]
+
+    def test_grouped(self):
+        self.assertEqual(self.check(self.start+self.review+self.done),
+                         {'CS-009': 'Done', 'CS-015': 'In Review'})
+
+    def test_invalid(self):
+        for rows in [self.review, self.start*2, self.start+self.done,
+                     self.start+[('CS-009', 'In Progress', 'In Review', 'missing PR')]]:
+            self.assertRaises(AssertionError, self.check, rows)
+        for change in [dict(merged=False), dict(baseRefName='stack'), dict(title='CS-0090'),
+                       dict(mergeCommit={'oid': 'def'})]:
+            self.assertRaises(AssertionError, self.check, self.start+self.review+self.done, **change)
+
+    def test_stack(self):
+        deps = {'CS-009': ['CS-015']}
+        self.assertRaises(AssertionError, self.check, self.start, deps)
+        rows = [(k, a, b, 'Provisional CS-015 '+p) for k, a, b, p in self.start+self.review]
+        self.check(rows, deps)
+        self.assertRaises(AssertionError, self.check, rows+self.done, deps)
+
+    def test_arithmetic_and_identity(self):
+        sample = '| [CS-009](repo/issues/25) | 7 | Ready |\n| 7 | 0 | 0 | 7 | 0 | 7 |'
+        args = ({'CS-009': (25, 7)}, {'CS-009': 'Ready'}, 'repo')
+        totals(sample, *args)
+        for bad in [sample.replace('/25', '/26'), sample.replace('0 | 7 |', '1 | 6 |'), sample+'\n'+sample]:
+            self.assertRaises(AssertionError, totals, bad, *args)

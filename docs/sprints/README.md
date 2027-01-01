@@ -2,9 +2,9 @@
 
 [Engineering Delivery](https://github.com/users/AusBruce/projects/2) · [Current Sprint](https://github.com/users/AusBruce/projects/2/views/8) · [Sprint Board](https://github.com/users/AusBruce/projects/2/views/9) · [Sprint Planning](https://github.com/users/AusBruce/projects/2/views/10)
 
-**Sprint 1 — Repository Safety & Engineering Readiness** runs from 31 December 2026 through 6 January 2027 in Australia/Melbourne. Three tickets are Ready for seven planned points. No implementation has started. The [planning Issue](https://github.com/AusBruce/CustomerServiceChatApp/issues/21) carries no implementation points.
+**Sprint 1 — Repository Safety & Engineering Readiness** runs from 31 December 2026 through 6 January 2027 in Australia/Melbourne. Three tickets were selected for seven planned points. The [planning Issue](https://github.com/AusBruce/CustomerServiceChatApp/issues/21) carries no implementation points.
 
-One developer works with AI assistance, one active implementation and one active implementation PR. Keep a seven-calendar-day cadence. Verify work independently before manual merge. Build automation as the relevant tickets land. No merge authorises automatic production deployment.
+Follow the [owner amendment](../../CONTRIBUTING.md) for concurrent work, grouping and review. Keep a seven-calendar-day cadence. Build automation as the relevant tickets land. No merge authorises automatic production deployment.
 
 | Need | Record |
 | --- | --- |
