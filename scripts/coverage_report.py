@@ -48,6 +48,7 @@ def summary(side, files, base):
             continue
         if name not in files:
             missing += 1
+            continue
         changed.extend(files[name][n] for n in changes(name, base) if n in files[name])
     ratio = f'{sum(changed)}/{len(changed)}' if changed else 'no instrumented added lines'
     return (f'{side} lines {sum(data)}/{len(data)} ({sum(data)/len(data):.2%}). '

@@ -1,9 +1,12 @@
+from collections import defaultdict
 from contextlib import redirect_stdout
 import io
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
+from coverage_report import summary
 from test_backend import results
 from verify_change import markdown, needs_build
 
@@ -29,6 +32,16 @@ class Verification(unittest.TestCase):
             for invalid in ('#Bad', '# Bad\n```sh', '[Link](missing.md)', '[Link](#wrong)'):
                 path.write_text(invalid)
                 self.assertRaises(SystemExit, markdown, path)
+
+    @patch('coverage_report.subprocess.check_output', return_value=b'API/Program.cs\0API/StartupGate.cs\0')
+    @patch('coverage_report.changes', return_value=[1, 2])
+    def test_missing_coverage_survives_both_summaries(self, _changes, _diff):
+        files = defaultdict(dict, {'API/Program.cs': {1: True, 2: False}})
+        for base in ('pr-base', 'main'):
+            with self.subTest(base=base):
+                report = summary('backend', files, base)
+                self.assertIn('Changed lines 1/2.', report)
+                self.assertIn('Changed source files outside instrumentation 1.', report)
 
     def test_discovery_guard(self):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
