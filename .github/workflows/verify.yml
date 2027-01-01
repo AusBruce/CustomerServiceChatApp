@@ -99,15 +99,32 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20.20.2'
+          node-version: '24.24.0'
           package-manager-cache: false
       - name: Locked install, TypeScript and production build
         working-directory: client
         run: |
+          set -o pipefail
+          node --version
+          npm --version
           npm ci --no-audit --no-fund
+          npm ls --all > /dev/null
           node_modules/.bin/tsc -p tsconfig.app.json --noEmit
           node_modules/.bin/tsc -p tsconfig.spec.json --noEmit
           npm run build -- --configuration production --output-path dist/verification
+          test -s dist/verification/browser/index.html
+          test -s dist/verification/browser/assets/user.png
+          test -z "$(git status --porcelain --untracked-files=all -- ../API/wwwroot)"
+          find dist/verification -type f -printf '%P %s\n' | sort
+          echo "Combined JS and CSS bytes after gzip -9"
+          node - <<'JS'
+          const fs = require('node:fs');
+          const { gzipSync } = require('node:zlib');
+          const dir = 'dist/verification/browser/';
+          const bundles = fs.readdirSync(dir, { recursive: true }).filter(name => /\.(js|css)$/.test(name));
+          if (!bundles.some(name => name.endsWith('.js'))) process.exit(1);
+          console.log(bundles.reduce((n, file) => n + gzipSync(fs.readFileSync(dir + file), { level: 9 }).length, 0));
+          JS
       - name: Chrome Headless with non-empty discovery
         working-directory: client
         run: npm run test:ci
