@@ -9,8 +9,8 @@
 | Implementation | Points | Status | Implementation PR | Verification evidence |
 | --- | ---: | --- | --- | --- |
 | [CS-008](https://github.com/AusBruce/CustomerServiceChatApp/issues/24) | 3 | Done | [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) | [Repository safety checks](../../security/repository-safety.md) |
-| [CS-009](https://github.com/AusBruce/CustomerServiceChatApp/issues/25) | 2 | In Progress | — | — |
-| [CS-015](https://github.com/AusBruce/CustomerServiceChatApp/issues/26) | 2 | In Progress | — | — |
+| [CS-009](https://github.com/AusBruce/CustomerServiceChatApp/issues/25) | 2 | In Review | [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) | [Walkthroughs](../../../CONTRIBUTING.md#walkthroughs) |
+| [CS-015](https://github.com/AusBruce/CustomerServiceChatApp/issues/26) | 2 | In Review | [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) | [Matrix](../../architecture/compatibility.md) |
 
 | Original | Added | Removed | Current | Completed | Remaining |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -33,6 +33,8 @@ Append a row per change, in order. Include timestamp with offset and link the de
 | CS-009 | Ready | In Progress | 2027-01-01T20:29:16+11:00 · Group A from 6285418, owner amendment. |
 | CS-015 | Ready | In Progress | 2027-01-01T20:29:17+11:00 · Isolated dependency inspection. |
 | CS-008 | In Review | Done | 2027-01-01T20:30:41+11:00 · [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) merged at 6285418a826d424a57727144498efeb567817bbf. Independent agent verified SEC-001–016 and owner disposition. |
+| CS-009 | In Progress | In Review | 2027-01-01T20:37:42+11:00 · [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) [Walkthroughs](../../../CONTRIBUTING.md#walkthroughs) |
+| CS-015 | In Progress | In Review | 2027-01-01T20:37:43+11:00 · [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) [Matrix](../../architecture/compatibility.md) |
 
 ## Scope changes
 

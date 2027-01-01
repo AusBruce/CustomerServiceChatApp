@@ -19,3 +19,4 @@ If a predecessor waits, preserve its PR, advance independent checks and retest a
 | CS-010 | Ready | In Progress | 2027-01-01T20:30:43+11:00 · Isolated worktree after PR #116. |
 | CS-013 | Backlog | In Progress | 2027-01-01T20:32:43+11:00 · Provisional on CS-010 fixture 6d1ecba. |
 | CS-014 | Backlog | In Progress | 2027-01-01T20:32:44+11:00 · Provisional client work pending CS-010. |
+| CS-011 | Backlog | In Progress | 2027-01-01T20:37:44+11:00 · Provisional test harness pending CS-013 and CS-014. |
