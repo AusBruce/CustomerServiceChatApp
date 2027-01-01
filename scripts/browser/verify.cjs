@@ -43,9 +43,6 @@ async function signIn(browser, username, width) {
 
 async function thread(page, peer, expected) {
   stage = 'restored session and peer profile';
-  await page.goto(origin + '/members/' + peer);
-  await page.getByText('Online now').waitFor();
-  stage = 'WebSocket handshake and history';
   let confirmMessage;
   const delivered = new Promise(resolve => { confirmMessage = resolve; });
   const history = new Promise(resolve => {
@@ -60,7 +57,11 @@ async function thread(page, peer, expected) {
         });
     });
   });
-  await page.getByRole('button',{name:'Message', exact:true}).click();
+  const deepLink = !expected;
+  await page.goto(origin + '/members/' + peer + (deepLink ? '?tab=Messages' : ''));
+  await page.getByText('Online now').waitFor();
+  stage = 'WebSocket handshake and history';
+  if (!deepLink) await page.getByRole('button',{name:'Message', exact:true}).click();
   await withinTimeout(history);
   return {delivered};
 }
