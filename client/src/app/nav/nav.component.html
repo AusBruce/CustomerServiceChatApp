@@ -57,10 +57,10 @@
             }
           </div>
           <div class="me-2">
-            <input name="password" type="password" [(ngModel)]="model.password" #password="ngModel" required
+            <input name="password" type="password" [(ngModel)]="model.password" #passwordField="ngModel" required
                    class="form-control" placeholder="Password" aria-label="Password"
-                   [attr.aria-invalid]="loginForm.submitted && password.invalid">
-            @if (loginForm.submitted && password.invalid) {
+                   [attr.aria-invalid]="loginForm.submitted && passwordField.invalid">
+            @if (loginForm.submitted && passwordField.invalid) {
               <div role="alert" class="text-light">Enter your password</div>
             }
           </div>
