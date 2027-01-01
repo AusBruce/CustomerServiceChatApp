@@ -181,12 +181,12 @@ describe('Legacy client contracts', () => {
     expect(await result).toBeFalse();
   });
 
-  it('opens a member message tab once and disconnects on leaving it', () => {
+  it('opens the deep-linked message tab once, disconnects and supports explicit re-entry', async () => {
     TestBed.overrideProvider(ActivatedRoute, {
       useValue: {
         data: of({ member: { userName: 'sample', photos: [], lastActive: new Date() } }),
         paramMap: of({}),
-        queryParams: of({})
+        queryParams: of({ tab: 'Messages' })
       }
     });
     TestBed.inject(AccountService).currentUser.set({
@@ -198,7 +198,7 @@ describe('Legacy client contracts', () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     const fixture = TestBed.createComponent(MemberDetailComponent);
     fixture.detectChanges();
-    fixture.componentInstance.selectTab('Messages');
+    await Promise.resolve();
     fixture.detectChanges();
     expect(connect).toHaveBeenCalledTimes(1);
     expect(connect.calls.first().args[1]).toBe('sample');
@@ -207,5 +207,9 @@ describe('Legacy client contracts', () => {
     fixture.componentInstance.selectTab('Interests');
     expect(disconnect).toHaveBeenCalledTimes(1);
     expect(navigate.calls.mostRecent().args[1]?.queryParams?.['tab']).toBe('Interests');
+    fixture.componentInstance.selectTab('Messages');
+    fixture.detectChanges();
+    expect(connect).toHaveBeenCalledTimes(2);
+    expect(navigate.calls.mostRecent().args[1]?.queryParams?.['tab']).toBe('Messages');
   });
 });

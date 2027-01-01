@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Member } from '../../_models/member';
@@ -22,6 +22,7 @@ import { HubConnectionState } from '@microsoft/signalr';
 })
 export class MemberDetailComponent implements OnInit, OnDestroy {
   @ViewChild('memberTabs', {static: true}) memberTabs?: TabsetComponent;
+  private destroyRef = inject(DestroyRef);
   private messageService = inject(MessageService);
   private accountService = inject(AccountService);
   presenceService = inject(PresenceService);
@@ -48,7 +49,9 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
 
     this.route.queryParams.subscribe({
       next: params => {
-        params['tab'] && this.selectTab(params['tab'])
+        // Register the requested tab before ngx-bootstrap activates its default tab.
+        const tab = params['tab'];
+        if (tab) queueMicrotask(() => this.selectTab(tab));
       }
     })
   }
@@ -58,7 +61,7 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
 
 
   selectTab(heading: string) {
-    if (this.memberTabs) {
+    if (this.memberTabs && !this.destroyRef.destroyed) {
       const messageTab = this.memberTabs.tabs.find(x => x.heading() === heading);
       if (messageTab) messageTab.active = true;
     }
