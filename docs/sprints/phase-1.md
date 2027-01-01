@@ -20,3 +20,27 @@ If a predecessor waits, preserve its PR, advance independent checks and retest a
 | CS-013 | Backlog | In Progress | 2027-01-01T20:32:43+11:00 · Provisional on CS-010 fixture 6d1ecba. |
 | CS-014 | Backlog | In Progress | 2027-01-01T20:32:44+11:00 · Provisional client work pending CS-010. |
 | CS-011 | Backlog | In Progress | 2027-01-01T20:37:44+11:00 · Provisional test harness pending CS-013 and CS-014. |
+| CS-010 | In Progress | In Review | 2027-01-01T20:42:06+11:00 · [PR #118](https://github.com/AusBruce/CustomerServiceChatApp/pull/118) Fixture tests passed locally. Native SQL acceptance pending. |
+| CS-013 | In Progress | In Review | 2027-01-01T20:42:07+11:00 · [PR #118](https://github.com/AusBruce/CustomerServiceChatApp/pull/118) Provisional on CS-010. Cold-start evidence required. |
+| CS-012 | Backlog | In Progress | 2027-01-01T20:42:08+11:00 · Provisional on CS-011. CS-009 merged in #117, awaiting final reconciliation. |
+| CS-014 | In Progress | In Review | 2027-01-01T20:45:05+11:00 · [PR #119](https://github.com/AusBruce/CustomerServiceChatApp/pull/119) Provisional on CS-010. Linux build and macOS browser verified. |
+| CS-011 | In Progress | In Review | 2027-01-01T20:45:07+11:00 · [PR #119](https://github.com/AusBruce/CustomerServiceChatApp/pull/119) Provisional on CS-013 and CS-014. Seven server tests discovered. |
+| CS-012 | In Progress | In Review | 2027-01-01T20:46:29+11:00 · [PR #120](https://github.com/AusBruce/CustomerServiceChatApp/pull/120) Provisional on CS-011. CS-009 accepted. Isolated verification controls pending. |
+| CS-012 | In Review | In Progress | 2027-01-01T20:48:20+11:00 · Provisional on CS-011. Independent review identified implicit skipping when scope output is absent. Hosted SDK selection also differed from the intended SDK. |
+| CS-012 | In Progress | In Review | 2027-01-01T20:50:36+11:00 · [PR #120](https://github.com/AusBruce/CustomerServiceChatApp/pull/120) provisional on CS-011. Only explicit docs scope can skip jobs. |
+
+## Resuming delivery
+
+Sprint 1 earned 7/7 with [#116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) at `6285418` and [#117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) at `f6c4773`. No points awarded on the five open Issues. Leave the 17 follow-on points in their planned iterations. Use each PR's latest head and checks when resuming.
+
+| Review order | Branch | Reviewed change and dependency |
+| --- | --- | --- |
+| [#118](https://github.com/AusBruce/CustomerServiceChatApp/pull/118) | `refactor/CS-010-CS-013-local-environment-and-safe-startup` | `91cf926` against main, CS-010 before CS-013 |
+| [#119](https://github.com/AusBruce/CustomerServiceChatApp/pull/119) | `test/CS-014-CS-011-baseline-regression-protection` | `74e6f05` against #118, CS-014 before CS-011 |
+| [#120](https://github.com/AusBruce/CustomerServiceChatApp/pull/120) | `ci/CS-012-verification-pipeline` | `04585f6` against #119, CS-009 already landed |
+
+[Hosted rehearsal](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53121232808) ran the three layers together on Ubuntu x64. Compose start, readiness, setup, repeat refusal, restart and named removal passed. All 7 xUnit cases passed including SQL and SignalR, 1250/2257 lines. Linux Chrome passed 4/4, 56/471 lines. The [assertion](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53121318269) failed its expected job. After removal, [docs alone](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53121425227) passed with both runtime jobs skipped. The controls must never merge.
+
+[Final CI head 04585f6](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53121708356) passed all three jobs. The solution used SDK 10.0.405 and Kestrel returned 401 over verified localhost HTTPS. Counts matched the rehearsal. Backend changed lines measured 101/166 across the stack. Client changes had no instrumented added lines. Offline security checks run separately from coverage. The [revised negative control](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53121759832) failed only at the intended assertion. Its removal left a [passing docs-only diff](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53121876271). [Control PR #121](https://github.com/AusBruce/CustomerServiceChatApp/pull/121) closed without merge.
+
+The next gate is owner approval of #118. Verify workflow 145985466 is disabled manually immediately before each merge. Preserve branch ancestry, retarget the next layer to main, integrate the actual merged prerequisite and repeat applicable checks and independent review. Require manual owner merge on every layer. Keep Issues open until acceptance and verified merge into main. Reconcile credit per Issue and update this record. Keep Phase 2 paused.
