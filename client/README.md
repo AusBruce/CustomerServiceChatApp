@@ -4,7 +4,7 @@ This project was generated with [Angular CLI](https://github.com/angular/angular
 
 ## Development server
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Prepare [local HTTPS](../docs/security/local-configuration.md) and follow the [locked verification steps](../docs/client-verification.md). Run `npm start` in this directory and open `https://localhost:4200/`. Stop with Ctrl+C.
 
 ## Code scaffolding
 
@@ -12,11 +12,11 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+Use `npm run build -- --configuration production --output-path dist/verification`. The legacy default writes into tracked `API/wwwroot` files.
 
 ## Running unit tests
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Use `npm run test:ci` for headless Chrome with coverage or `npm test` for watch mode.
 
 ## Running end-to-end tests
 
