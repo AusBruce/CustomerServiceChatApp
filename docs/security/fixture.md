@@ -4,7 +4,7 @@
 
 Use an isolated, trusted **native Linux x86-64 host** with Docker Engine on the default Unix socket and Compose v2 or later. Allocate at least 2 GB for SQL and additional memory for builds. On arm64 use a clean checkout on an authorised x64 Linux machine and run the entire sequence there. A local arm64 engine, Rosetta and QEMU are [unsupported by Microsoft](https://learn.microsoft.com/en-us/sql/linux/containers/deploy?view=sql-server-ver16). Do not expose the Docker socket or SQL port over the network.
 
-Install Git, Python 3.10+, .NET SDK 10.0.405 and the ASP.NET Core 8 runtime for the existing net8.0 application. Use Node 20.20.2 and npm 10.8.2 for the separate Angular 17 baseline. Limit obsolete runtimes to isolated development and test fixtures. No release deployment. By starting the Developer edition image you accept [Microsoft's SQL Server terms](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) for non-production use.
+Install Git, Python 3.10+, .NET SDK 10.0.405 and ASP.NET Core 10.0.16 (or later servicing patches within the selected line). For Node and npm see [client verification](../client-verification.md). Limit obsolete runtimes to isolated development and test fixtures. No release deployment. By starting the Developer edition image you accept [Microsoft's SQL Server terms](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) for non-production use.
 
 ## Lifecycle
 

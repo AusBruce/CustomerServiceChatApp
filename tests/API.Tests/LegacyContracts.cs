@@ -61,6 +61,29 @@ public partial class LegacyContracts(SqlFixture sql) : IClassFixture<SqlFixture>
     }
 
     [Fact]
+    public async Task UpdateChangesProfileFieldsOnlyAndPreservesLogin()
+    {
+        await using var host = sql.Host();
+        using var client = await Login(host, "carol");
+        using var reply = await client.PutAsJsonAsync("/api/users", new
+        {
+            city = "City", country = "Country", introduction = "Intro", interests = "Interests",
+            lookingFor = "Looking", userName = "renamed", knownAs = "changed", email = "ignored"
+        });
+        Assert.Equal(HttpStatusCode.NoContent, reply.StatusCode);
+        await using var db = sql.Database();
+        var saved = await db.Users.SingleAsync(u => u.UserName == "carol");
+        Assert.Equal(("City", "Country", "Intro", "Interests", "Looking"),
+            (saved.City, saved.Country, saved.Introduction, saved.Interests, saved.LookingFor));
+        Assert.Equal("carol", saved.KnownAs);
+        Assert.Null(saved.Email);
+        using var again = await Login(host, "carol");
+        var dto = await again.GetFromJsonAsync<MemberDto>("/api/users/carol");
+        Assert.Equal("City", dto!.City);
+        Assert.Null(dto.PhotoUrl);
+    }
+
+    [Fact]
     public async Task OnlyParticipantsCanReadOrDeleteThePersistedPairMessage()
     {
         await using var host = sql.Host();
@@ -119,12 +142,39 @@ public partial class LegacyContracts(SqlFixture sql) : IClassFixture<SqlFixture>
         (await db.Users.CountAsync(), await db.Roles.CountAsync(), await db.Groups.CountAsync(),
          await db.Connections.CountAsync(), await db.Messages.CountAsync());
 
-    private static HubConnection Hub(WebApplicationFactory<Program> host, HttpClient member, string peer) =>
+    [Fact]
+    public async Task PopulatedFixtureRetainsSqlInitialAndDateOnlyRows()
+    {
+        await using var db = sql.Database();
+        var level = await db.Database.SqlQueryRaw<int>(
+            "SELECT CAST(compatibility_level AS int) AS [Value] FROM sys.databases WHERE name = DB_NAME()")
+            .SingleAsync();
+        Assert.Equal(160, level);
+        Assert.Equal(["20250224073927_SqlInitial"], await db.Database.GetAppliedMigrationsAsync());
+        Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+        var birthday = new DateOnly(1990, 1, 1);
+        Assert.Equal(3, await db.Users.CountAsync(u => u.DateOfBirth == birthday));
+        Assert.Equal(birthday, await db.Users.Where(u => u.UserName == "alice")
+            .Select(u => u.DateOfBirth).SingleAsync());
+    }
+
+    private static HubConnection Hub(WebApplicationFactory<Program> host, HttpClient member, string peer,
+        HttpTransportType transport) =>
         new HubConnectionBuilder().WithUrl("https://localhost/hubs/message?user=" + peer, options =>
         {
-            options.Transports = HttpTransportType.LongPolling;
+            options.Transports = transport;
             options.HttpMessageHandlerFactory = _ => host.Server.CreateHandler();
-            options.AccessTokenProvider = () => Task.FromResult(member.DefaultRequestHeaders.Authorization!.Parameter);
+            var bearer = member.DefaultRequestHeaders.Authorization!;
+            options.AccessTokenProvider = () => Task.FromResult(bearer.Parameter);
+            if (transport == HttpTransportType.WebSockets)
+            {
+                options.WebSocketFactory = async (context, ct) =>
+                {
+                    var socket = host.Server.CreateWebSocketClient();
+                    socket.ConfigureRequest = request => request.Headers.Authorization = bearer.ToString();
+                    return await socket.ConnectAsync(context.Uri, ct);
+                };
+            }
         }).Build();
 
     private static async Task<MessageDto[]> Connect(HubConnection hub, CancellationToken timeout)
@@ -135,14 +185,17 @@ public partial class LegacyContracts(SqlFixture sql) : IClassFixture<SqlFixture>
         return await thread.Task.WaitAsync(timeout);
     }
 
-    [Fact]
-    public async Task TwoHubClientsReceiveOneStoredMessageAndReloadItOnReconnect()
+    [Theory]
+    [InlineData(HttpTransportType.LongPolling, "hub-pair")]
+    [InlineData(HttpTransportType.WebSockets, "socket-pair")]
+    public async Task TwoHubClientsReceiveOneStoredMessageAndReloadItOnReconnect(
+        HttpTransportType transport, string content)
     {
         await using var host = sql.Host();
         using var sender = await Login(host, "alice");
         using var recipient = await Login(host, "bob");
-        await using var first = Hub(host, sender, "bob");
-        await using var second = Hub(host, recipient, "alice");
+        await using var first = Hub(host, sender, "bob", transport);
+        await using var second = Hub(host, recipient, "alice", transport);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
         var ct = timeout.Token;
         await Connect(first, ct);
@@ -152,12 +205,12 @@ public partial class LegacyContracts(SqlFixture sql) : IClassFixture<SqlFixture>
         var received = new TaskCompletionSource<MessageDto>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var a = first.On<MessageDto>("NewMessage", m => { echo.TrySetResult(m); });
         using var b = second.On<MessageDto>("NewMessage", m => { received.TrySetResult(m); });
-        await first.InvokeAsync("SendMessage", new { recipientUsername = "bob", content = "hub-pair" }, ct);
+        await first.InvokeAsync("SendMessage", new { recipientUsername = "bob", content }, ct);
         var item = await received.Task.WaitAsync(ct);
         Assert.Equal(item.Id, (await echo.Task.WaitAsync(ct)).Id);
-        Assert.Equal(("alice", "bob", "hub-pair"), (item.SenderUsername, item.RecipientUsername, item.Content));
+        Assert.Equal(("alice", "bob", content), (item.SenderUsername, item.RecipientUsername, item.Content));
         await using var db = sql.Database();
-        var stored = await db.Messages.SingleAsync(m => m.Content == "hub-pair", ct);
+        var stored = await db.Messages.SingleAsync(m => m.Content == content, ct);
         Assert.Equal(item.Id, stored.Id);
         Assert.NotNull(stored.DateRead);
         await second.StopAsync(ct);

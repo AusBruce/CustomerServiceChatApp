@@ -56,18 +56,16 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: |
-            8.0.404
-            10.0.405
+          global-json-file: global.json
       - name: Locked restore, Release build and isolated startup checks
         run: |
-          if [ ! -f global.json ]; then
-            dotnet new globaljson --sdk-version 10.0.405 --roll-forward disable
-          fi
           dotnet --version
           dotnet restore DatingApp.sln --locked-mode
           dotnet build DatingApp.sln -c Release --no-restore
-          dotnet restore scripts/security/Checks.csproj
+          dotnet restore scripts/security/Checks.csproj --locked-mode
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project API --configuration Release --no-build
+          dotnet list DatingApp.sln package --vulnerable --include-transitive --no-restore
           python3 -B scripts/security/verify.py
       - name: Rehearse local SQL setup on native x64
         run: |
@@ -81,6 +79,32 @@ jobs:
           python3 scripts/local.py stop
           python3 scripts/local.py start
           python3 scripts/local.py ready
+          python3 scripts/local.py verify
+      - name: Detect upgrade from the legacy .NET 8 base
+        id: previous
+        run: |
+          git show "$BASE_SHA:API/API.csproj" > "$RUNNER_TEMP/base.csproj"
+          if grep -Fq '<TargetFramework>net8.0</TargetFramework>' "$RUNNER_TEMP/base.csproj"; then
+            echo "upgrade=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.previous.outputs.upgrade == 'true'
+        with:
+          dotnet-version: '8.0.404'
+      - name: Compare prior and current builds on a populated disposable database
+        if: steps.previous.outputs.upgrade == 'true'
+        run: |
+          mkdir "$RUNNER_TEMP/prior"
+          git archive "$BASE_SHA" API | tar -x -C "$RUNNER_TEMP/prior"
+          git show "$BASE_SHA:scripts/local.py" > scripts/prior_launcher.py
+          prior="$RUNNER_TEMP/prior/API/API.csproj"
+          dotnet restore "$prior" --locked-mode
+          dotnet build "$prior" -c Release --no-restore -o "$PWD/API/bin/Release/net8.0"
+          python3 scripts/local.py start
+          trap 'python3 scripts/local.py remove' EXIT
+          python3 scripts/local.py ready
+          python3 scripts/prior_launcher.py setup
+          python3 scripts/smoke_api.py --upgrade
           python3 scripts/local.py verify
       - name: Testcontainers, HTTP, SignalR and cold starts
         run: python3 -B scripts/test_backend.py

@@ -2,15 +2,14 @@ using API.Controllers;
 using API.DTOs;
 using API.Extensions;
 using API.Interfaces;
-using AutoMapper;
+using API.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API;
 
 [Authorize]
-public class MessagesController(IUnitOfWork unitOfWork, 
-    IMapper mapper) : BaseApiController
+public class MessagesController(IUnitOfWork unitOfWork) : BaseApiController
 {
     [HttpPost]
     public async Task<ActionResult<MessageDto>> CreateMessage(CreateMessageDto createMessageDto)
@@ -37,7 +36,7 @@ public class MessagesController(IUnitOfWork unitOfWork,
 
         unitOfWork.MessageRepository.AddMessage(message);
 
-        if (await unitOfWork.Complete()) return Ok(mapper.Map<MessageDto>(message));
+        if (await unitOfWork.Complete()) return Ok(DtoProjections.ToMessage(message));
 
         return BadRequest("Failed to save message");
     }
