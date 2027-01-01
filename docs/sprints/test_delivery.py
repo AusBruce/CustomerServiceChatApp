@@ -33,6 +33,9 @@ class Delivery(unittest.TestCase):
         self.assertRaises(AssertionError, self.check, self.start, deps)
         rows = [(k, a, b, 'Provisional CS-015 '+p) for k, a, b, p in self.start+self.review]
         self.check(rows, deps)
+        for wrong in ['Provisional CS-0150', 'nonprovisional CS-015']:
+            invalid = [(k, a, b, p.replace('Provisional CS-015', wrong)) for k, a, b, p in rows]
+            self.assertRaises(AssertionError, self.check, invalid, deps)
         self.assertRaises(AssertionError, self.check, rows+self.done, deps)
 
     def test_arithmetic_and_identity(self):

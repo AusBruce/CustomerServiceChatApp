@@ -35,6 +35,10 @@ Append a row per change, in order. Include timestamp with offset and link the de
 | CS-008 | In Review | Done | 2027-01-01T20:30:41+11:00 · [PR #116](https://github.com/AusBruce/CustomerServiceChatApp/pull/116) merged at 6285418a826d424a57727144498efeb567817bbf. Independent agent verified SEC-001–016 and owner disposition. |
 | CS-009 | In Progress | In Review | 2027-01-01T20:37:42+11:00 · [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) [Walkthroughs](../../../CONTRIBUTING.md#walkthroughs) |
 | CS-015 | In Progress | In Review | 2027-01-01T20:37:43+11:00 · [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) [Matrix](../../architecture/compatibility.md) |
+| CS-009 | In Review | In Progress | 2027-01-01T20:39:21+11:00 · Independent review found prefix matches in provisional evidence. |
+| CS-015 | In Review | In Progress | 2027-01-01T20:39:22+11:00 · Independent review requested runtime licence findings. |
+| CS-009 | In Progress | In Review | 2027-01-01T20:39:23+11:00 · [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) exact ID and word regressions passed. |
+| CS-015 | In Progress | In Review | 2027-01-01T20:39:24+11:00 · [PR #117](https://github.com/AusBruce/CustomerServiceChatApp/pull/117) runtime and provider licences checked. |
 
 ## Scope changes
 

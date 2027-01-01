@@ -23,7 +23,8 @@ def transitions(text, initial, base, lookup, delivery, deps=None, earlier=None):
         previous = when
         waiting = [d for d in (deps or {}).get(key, []) if status.get(d, (earlier or {}).get(d)) != 'Done']
         if waiting and new in ('In Progress', 'In Review'):
-            assert 'provisional' in proof.lower() and all(d in proof for d in waiting), row
+            assert re.search(r"\bprovisional\b", proof, re.I), row
+            assert all(re.search(r"\b" + re.escape(d) + r"\b", proof) for d in waiting), row
         if old == 'Backlog' and new == 'In Progress':
             assert waiting, row
         else:
