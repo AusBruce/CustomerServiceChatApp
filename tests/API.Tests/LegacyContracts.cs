@@ -61,6 +61,29 @@ public partial class LegacyContracts(SqlFixture sql) : IClassFixture<SqlFixture>
     }
 
     [Fact]
+    public async Task UpdateChangesProfileFieldsOnlyAndPreservesLogin()
+    {
+        await using var host = sql.Host();
+        using var client = await Login(host, "carol");
+        using var reply = await client.PutAsJsonAsync("/api/users", new
+        {
+            city = "City", country = "Country", introduction = "Intro", interests = "Interests",
+            lookingFor = "Looking", userName = "renamed", knownAs = "changed", email = "ignored"
+        });
+        Assert.Equal(HttpStatusCode.NoContent, reply.StatusCode);
+        await using var db = sql.Database();
+        var saved = await db.Users.SingleAsync(u => u.UserName == "carol");
+        Assert.Equal(("City", "Country", "Intro", "Interests", "Looking"),
+            (saved.City, saved.Country, saved.Introduction, saved.Interests, saved.LookingFor));
+        Assert.Equal("carol", saved.KnownAs);
+        Assert.Null(saved.Email);
+        using var again = await Login(host, "carol");
+        var dto = await again.GetFromJsonAsync<MemberDto>("/api/users/carol");
+        Assert.Equal("City", dto!.City);
+        Assert.Null(dto.PhotoUrl);
+    }
+
+    [Fact]
     public async Task OnlyParticipantsCanReadOrDeleteThePersistedPairMessage()
     {
         await using var host = sql.Host();
