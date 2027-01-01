@@ -28,6 +28,11 @@ public static class StartupSettings
         if (string.IsNullOrWhiteSpace(key) || key.Trim().Length < 64)
             throw Invalid("TokenKey");
 
+        return SeedSettings(config, isDevelopment);
+    }
+
+    internal static DevelopmentSeed? SeedSettings(IConfiguration config, bool isDevelopment)
+    {
         var flag = config["DevelopmentSeed:Enabled"];
         if (flag is null) return null;
         if (!bool.TryParse(flag, out var enabled) || (enabled && !isDevelopment))

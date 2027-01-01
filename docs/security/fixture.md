@@ -19,7 +19,7 @@ python3 scripts/local.py ready
 
 First start generates fresh development credentials and a random fixture name in the exclusive, ignored, mode 0600 file `.env.cs-fixture`. The helper ignores existing connection strings and Compose overrides. Never copy the file, print expanded Compose or Docker inspection data, or expose shell traces. Anyone with Docker access can read container configuration. Keep the host private.
 
-SQL Server 2022 CU28 GDR1 Ubuntu 22.04 is [pinned in Compose](../../docker-compose.yml). The launcher verifies the image configuration digest before start, including the image's layer identities. The only port mapping is a dynamic loopback port. There are no host mounts or persistent volumes. Wait for the health probe to authenticate and execute a query. Repeat `ready` after a few seconds if necessary. Allow about two minutes. Before setup or API launch follow the [configuration safeguards](local-configuration.md).
+SQL Server 2022 CU28 GDR1 Ubuntu 22.04 is [pinned in Compose](../../docker-compose.yml). The launcher verifies the image configuration digest before start, including the image's layer identities. The only port mapping is a dynamic loopback port. There are no host mounts or persistent volumes. The `ready` command waits up to two minutes for the health probe to authenticate and execute a query. Before setup or API launch follow the [configuration safeguards](local-configuration.md).
 
 ```sh
 python3 scripts/local.py stop

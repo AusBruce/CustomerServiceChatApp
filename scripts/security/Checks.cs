@@ -1,6 +1,10 @@
 using System.Security.Cryptography;
 using API;
+using API.Data;
+using API.Data.Migrations;
 using API.Helpers;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using API.Services;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
@@ -70,5 +74,14 @@ var seed = StartupSettings.Validate(config, true);
 Check(seed is not null && seed.MemberPassword == config[member] && seed.AdminPassword == config[admin]);
 config[enabled] = "false";
 Check(StartupSettings.Validate(config, true) is null);
+// Compare every required column against the approved migration without opening SQL.
+using (var db = new DataContext(new DbContextOptionsBuilder<DataContext>().UseSqlServer(sql.ConnectionString).Options))
+{
+    var required = db.Model.GetRelationalModel().Tables
+        .SelectMany(t => t.Columns.Select(c => (t.Name, c.Name, c.StoreType, c.IsNullable))).ToHashSet();
+    var migration = new SqlInitial().UpOperations.OfType<CreateTableOperation>()
+        .SelectMany(t => t.Columns.Select(c => (t.Name, c.Name, c.ColumnType!, c.IsNullable)));
+    Check(required.Count > 0 && required.SetEquals(migration));
+}
 await StartupChecks.Run(seed!);
 Console.WriteLine("Configuration checks passed.");

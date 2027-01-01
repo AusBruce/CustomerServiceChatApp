@@ -29,7 +29,13 @@ internal static class StartupChecks
             var status = await StartupGate.RunAsync(
                 () => Task.FromException(new Exception(settings.MemberPassword, new Exception(settings.AdminPassword))),
                 settings, _ => { provisioned++; return Task.CompletedTask; }, () => served++, errors.Add);
-            return status != 0 && served == 0 && provisioned == 0 &&
+            if (status == 0 || served != 0 || provisioned != 0 ||
+                errors is not ["Database initialisation failed. Check configuration and database availability."])
+                return false;
+            errors.Clear();
+            status = await StartupGate.ReadyAsync(() => Task.FromException(new Exception(settings.AdminPassword)),
+                () => served++, errors.Add);
+            return status != 0 && served == 0 &&
                 errors is ["Database initialisation failed. Check configuration and database availability."];
         });
 
@@ -45,7 +51,10 @@ internal static class StartupChecks
                 if (status != 0 || !(seed is null ? steps is ["database", "serve"]
                     : steps is ["database", "fixture", "serve"])) return false;
             }
-            return true;
+            var events = new List<string>();
+            var ready = await StartupGate.ReadyAsync(() => { events.Add("check"); return Task.CompletedTask; },
+                () => events.Add("serve"), _ => events.Add("error"));
+            return ready == 0 && events is ["check", "serve"];
         });
 
         async Task<bool> Reject(Fixture fixture, string message)

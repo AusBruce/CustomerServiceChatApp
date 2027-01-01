@@ -8,6 +8,7 @@ import re
 import secrets
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / ".env.cs-fixture"
@@ -74,6 +75,52 @@ def inspect(state):
     return info
 
 
+def database(action, state, info):
+    port = int(info["NetworkSettings"]["Ports"]["1433/tcp"][0]["HostPort"])
+    require(1024 <= port <= 65535 and port != 1433, "Invalid loopback port.")
+    require(re.fullmatch("[a-f0-9]{64}Zz2!", state["app"]) and re.fullmatch("[a-f0-9]{96}", state["key"]),
+            "Invalid private fixture settings.")
+    api = ["dotnet", "bin/Release/net8.0/API.dll"]
+    require((ROOT / "API" / api[1]).is_file(), "Run dotnet build API/API.csproj -c Release first.")
+    connection = (f"Server=127.0.0.1,{port};Database=CS_Test_{state['marker']};User ID=cs_app;"
+                  f"Password={state['app']};Encrypt=True;TrustServerCertificate=True;Connect Timeout=10")
+    env = dict(ENV, DOTNET_ENVIRONMENT="Production", TokenKey=state["key"],
+               ConnectionStrings__DefaultConnection=connection, Logging__LogLevel__Default="Warning")
+    if action == "verify":
+        for _ in range(2):
+            result = subprocess.run([*api, "check-schema"], cwd=ROOT / "API", env=env, capture_output=True)
+            require(result.returncode == 0, "Read-only schema verification failed.")
+
+    if action in ("setup", "seed", "verify"):
+        descriptor = dict(marker=state["marker"], port=port, sa=state["sa"], app=state["app"])
+        if action == "seed":
+            import getpass
+            require(sys.stdin.isatty(), "Use an interactive private terminal for seeding.")
+            descriptor["DevelopmentSeed"] = dict(Enabled=True, MemberPassword=getpass.getpass("New member password: "))
+        result = subprocess.run([*api, "setup-disposable"], cwd=ROOT / "API",
+                                env=dict(ENV, DOTNET_ENVIRONMENT="Development"), text=True,
+                                input=json.dumps(descriptor), capture_output=True)
+        if action != "verify":
+            require(result.returncode == 0, "Setup refused or failed. Preserve the fixture and check the runbook.")
+            return
+        require(result.returncode == 1 and result.stderr.strip() ==
+                "Database initialisation failed. Check configuration and database availability.",
+                "Expected a sanitised refusal of repeat setup.")
+        return
+
+    ssl = ROOT / "client" / "ssl"
+    env.update(ASPNETCORE_URLS="https://localhost:5001",
+               Kestrel__Certificates__Default__Path=str(ssl / "localhost.pem"),
+               Kestrel__Certificates__Default__KeyPath=str(ssl / "localhost-key.pem"))
+    print("Starting API on https://localhost:5001. Ctrl-C to stop.")
+    with subprocess.Popen([*api, "fixture-api"], env=env, cwd=ROOT / "API", stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL) as server:
+        try:
+            require(server.wait() == 0, "API exited. Check SQL readiness, schema, port and local HTTPS certificate.")
+        except KeyboardInterrupt:
+            server.terminate()
+
+
 def main(action):
     check()
     if action == "check":
@@ -97,14 +144,21 @@ def main(action):
         require(info["Image"] == IMAGE_ID, "Unrecognised image digest. Remove this fixture and verify MCR.")
         run("docker", "start", cid)
     else:
-        require(info["State"]["Health"]["Status"] == "healthy", "SQL not ready. Retry ready in a few seconds.")
+        deadline = time.monotonic() + (120 if action == "ready" else 0)
+        while info["State"].get("Health", {}).get("Status") != "healthy":
+            require(info["State"]["Running"] and time.monotonic() < deadline, "SQL not ready. Check the runbook.")
+            time.sleep(3)
+            info = inspect(state)
+        require(info["Image"] == IMAGE_ID, "Unrecognised image digest.")
+        if action != "ready":
+            database(action, state, info)
     print(state["marker"], action, "OK")
 
 
 if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["check", "start", "ready", "stop", "remove"])
+    parser.add_argument("action", choices=["check", "start", "ready", "setup", "seed", "verify", "api", "stop", "remove"])
     try:
         main(parser.parse_args().action)
     except (OSError, KeyError, ValueError, TypeError, IndexError):

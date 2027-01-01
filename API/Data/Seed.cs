@@ -1,4 +1,3 @@
-using System.Text.Json;
 using API.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -17,14 +16,11 @@ public class Seed
         if (await userManager.Users.AnyAsync())
             throw new SeedFailure("Development seeding requires an empty user store.");
 
-        var userData = await File.ReadAllTextAsync("Data/UserSeedData.json");
-       
-        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-
-        var users = JsonSerializer.Deserialize<List<AppUser>>(userData,options);
-
-        if (users is not { Count: > 0 })
-            throw new SeedFailure("Development member fixtures are missing.");
+        // Legacy JSON provenance is unknown. Only create a synthetic test identity.
+        var user = new AppUser
+        {
+            UserName = "fixture", KnownAs = "Fixture", Gender = "", City = "", Country = ""
+        };
 
         foreach (var name in new[] { "Member", "Admin", "Moderator" })
         {
@@ -41,14 +37,10 @@ public class Seed
             }
         }
 
-        foreach (var user in users)
-        {
-            user.UserName = user.UserName!.ToLower();
-            Require(await userManager.CreateAsync(user, seed.MemberPassword),
-                "Development member creation failed.");
-            Require(await userManager.AddToRoleAsync(user, "Member"),
-                "Development member role assignment failed.");
-        }
+        Require(await userManager.CreateAsync(user, seed.MemberPassword),
+            "Development member creation failed.");
+        Require(await userManager.AddToRoleAsync(user, "Member"),
+            "Development member role assignment failed.");
 
         if (seed.AdminPassword is null) return;
 
