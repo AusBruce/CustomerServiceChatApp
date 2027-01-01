@@ -33,6 +33,8 @@ All three meet the [Definition of Ready](../../backlog/definition-of-ready.md). 
 
 ### CS-009 · Make contributions reviewable
 
+The [owner amendment](../../../CONTRIBUTING.md) supersedes the original PR grouping and merge policy below. Scope and estimates remain unchanged.
+
 **Basis** — Q90 and the guidance portion of P0-AC-17. The [engineering assessment](../../audit/engineering-assessment.md) supplies context. No dedicated TD identifier is assigned. Suggested branch `docs/CS-009-define-engineering-standards-and-contribution-guidelines`.
 
 - **Scope.** Specify branch naming, commits, one ticket per implementation PR, description, scope exclusions, verification evidence, documentation, AI instructions, independent review and manual merge expectations.
