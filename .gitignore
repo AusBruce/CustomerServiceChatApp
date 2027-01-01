@@ -5,6 +5,13 @@
 
 # dotenv files
 .env
+.env.*
+!.env.example
+/API/appsettings.*.local.json
+/API/appsettings.Local.json
+/client/ssl/*.pem
+/client/ssl/*.key
+/client/ssl/*.p12
 
 # User-specific files
 *.rsuser

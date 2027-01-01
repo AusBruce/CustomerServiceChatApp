@@ -13,6 +13,8 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+var seed = StartupSettings.Validate(builder.Configuration, builder.Environment.IsDevelopment());
+
 builder.Services.AddApplicationServices(builder.Configuration);
 builder.Services.AddIdentityServices(builder.Configuration);
 
@@ -37,28 +39,19 @@ app.MapFallbackToController("Index", "Fallback");
 
 using var scope = app.Services.CreateScope();
 var services = scope.ServiceProvider;
-try
+return await StartupGate.RunAsync(InitialiseDatabase, seed, Provision, () => app.Run(),
+    message => app.Logger.LogError("{StartupFailure}", message));
+
+async Task InitialiseDatabase()
 {
     var context = services.GetRequiredService<DataContext>();
-
-    var userManager = services.GetRequiredService<UserManager<AppUser>>();
-
-    var roleManager = services.GetRequiredService<RoleManager<AppRole>>();
-
     await context.Database.MigrateAsync();
 
     await context.Database.ExecuteSqlRawAsync("DELETE FROM [Connections]");
     
     // await context.Database.ExecuteSqlRawAsync("DELETE FROM \"Connections\"");
-    
-    await Seed.SeedUsers(userManager, roleManager);
-
-   
-}
-catch (Exception ex)
-{
-    var logger = services.GetRequiredService<ILogger<Program>>();
-    logger.LogError(ex,"An error occurred during migration");
 }
 
-app.Run();
+Task Provision(DevelopmentSeed settings) => Seed.SeedUsers(
+    services.GetRequiredService<UserManager<AppUser>>(),
+    services.GetRequiredService<RoleManager<AppRole>>(), settings);
