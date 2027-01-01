@@ -9,9 +9,9 @@ public class DataContext(DbContextOptions options) : IdentityDbContext<AppUser, 
     IdentityUserToken<int>>(options)
 
 {
-
-
-public  DbSet<AppUser> Users{ get; set; }
+    // Match the disposable SQL Server 2022 database for every context, including EF tools.
+    protected override void OnConfiguring(DbContextOptionsBuilder options) =>
+        options.UseSqlServer(sql => sql.UseCompatibilityLevel(160));
 
 public DbSet<UserLike> Likes { get; set; }
 

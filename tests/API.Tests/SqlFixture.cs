@@ -35,9 +35,8 @@ public sealed class SqlFixture : IAsyncLifetime
 
         var id = "cs" + RandomValue()[..12].ToLowerInvariant();
         var secret = RandomValue();
-        container = new MsSqlBuilder()
+        container = new MsSqlBuilder(Image)
             .WithDockerEndpoint("unix:///var/run/docker.sock")
-            .WithImage(Image)
             .WithImagePullPolicy(image => image?.ID == ImageId ? false :
                 throw new InvalidOperationException("Pre-pull the pinned SQL Server image."))
             .WithHostname(id)
@@ -45,7 +44,10 @@ public sealed class SqlFixture : IAsyncLifetime
             .WithLogger(NullLogger.Instance)
             .WithCreateParameterModifier(p =>
             {
-                foreach (var binding in p.HostConfig.PortBindings["1433/tcp"])
+                var bindings = p.HostConfig?.PortBindings?["1433/tcp"];
+                if (bindings == null || !bindings.Any())
+                    throw new InvalidOperationException("Missing SQL port binding.");
+                foreach (var binding in bindings)
                     binding.HostIP = "127.0.0.1";
             })
             .Build();
