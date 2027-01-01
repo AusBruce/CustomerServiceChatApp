@@ -20,8 +20,6 @@ model: any = {};
 private router = inject(Router)
 private toastr = inject(ToastrService);
 login(){
-  console.log(this.model);
-
   this.accountService.login(this.model).subscribe({
     next: () =>{
       this.router.navigateByUrl('/members')
