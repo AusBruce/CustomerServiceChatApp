@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
 import { of } from 'rxjs';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
@@ -24,7 +23,6 @@ describe('Application navigation', () => {
       providers: [
         provideRouter(routes),
         provideNoopAnimations(),
-        { provide: ToastrService, useValue: {} },
         { provide: AccountService, useValue: {
           currentUser,
           roles: () => currentUser()?.roles,

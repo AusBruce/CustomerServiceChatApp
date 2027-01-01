@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-photo-management',
-  standalone: true,
   imports: [],
   templateUrl: './photo-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './photo-management.component.css'
 })
 export class PhotoManagementComponent {
