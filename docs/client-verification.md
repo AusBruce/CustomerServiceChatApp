@@ -46,6 +46,8 @@ Bundle totals sum separately compressed JS and CSS files using Node zlib. Audit 
 
 At `f6b8b77`, the final fixes avoid a blank second notice on a non-text 401 and select the Messages tab after its directives register. Direct navigation worked on Angular 17 but selected About on the initial Angular 22 build. The regression test failed before correction. After correction, all 14 Chrome tests passed with 258/525 lines and 31/39 changed lines. Notification activation, WebSocket delivery and rejoining passed against the synthetic hub. The revised bundles measure 1,356,157 bytes and 327,146 compressed, up 19,062 bytes (+6.19%) from Angular 17.
 
+At 390 × 900 the fixed navigation bar intercepted the Interests tab on both Angular 17 and 22. Below the Bootstrap medium breakpoint, the existing profile card now sits above the tabs so both remain usable. The 1366-pixel layout is unchanged. With a synthetic hub, open the member, click Message, send and receive, click Interests, then reopen Message and verify a second connection and history. Both widths passed without forced clicks. The updated production build measured 1,356,181 bytes and 327,153 compressed, up 19,069 bytes (+6.19%) from Angular 17. Chrome and coverage counts were unchanged.
+
 The security scan accepts only the exact reviewed prompt dependency line in the npm lock. Separate tests reject altered values, extra literals and other files. npm still warns about deprecated glob 7 and package installation scripts. Review future changes to those scripts before approval.
 
 Preserve third-party notices. Angular, CDK, Material and SignalR carry MIT metadata. RxJS and TypeScript use Apache-2.0. The lock also includes other licences including MPL-2.0. No distribution clearance is implied.
