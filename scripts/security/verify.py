@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import socket
 import subprocess
 import tempfile
 
@@ -65,15 +66,21 @@ def scan(root, files):
     require(compose_line in read("docker-compose.yml"), "Compose guard")
     program = read("API/Program.cs")
     check = program.index("StartupSettings.Validate(")
-    for operation in ("AddApplicationServices(", "AddIdentityServices(", "MigrateAsync(", "Seed.SeedUsers("):
+    for operation in ("AddApplicationServices(", "AddIdentityServices(", "SchemaReadiness.CheckAsync("):
         require(check < program.index(operation), "startup order")
-    require("return await StartupGate.RunAsync(InitialiseDatabase, seed, Provision, () => app.Run()," in program,
-            "startup gate")
+    require("return await StartupGate.ReadyAsync(" in program and program.count("app.Run()") == 1
+            and program.index("SchemaReadiness.CheckAsync(") < program.index("app.Run()"), "startup gate")
+    readiness = read("API/Data/SchemaReadiness.cs")
+    for write in ("MigrateAsync(", "Seed.SeedUsers(", "SaveChanges", "ExecuteNonQuery", "DELETE FROM"):
+        require(write not in program + readiness, "read-only readiness")
+    setup = read("API/Data/DisposableDatabase.cs")
+    require(setup.index("SERVERPROPERTY(") < setup.index("CREATE DATABASE") < setup.index("MigrateAsync("),
+            "setup destination check")
     require(re.search(r"if \(seed is not null\)\s+await provision\(seed\)", read("API/StartupGate.cs")), "seed opt-in")
     seed = read("API/Data/Seed.cs")
     require(re.findall(r"userManager\.CreateAsync\(([^)]+)\)", seed) ==
             ["user, seed.MemberPassword", "admin, seed.AdminPassword"], "external seed credentials")
-    require(seed.index("if (seed.AdminPassword is null) return;") < seed.index("new AppUser"), "admin gate")
+    require(seed.index("if (seed.AdminPassword is null) return;") < seed.index("var admin = new AppUser"), "admin gate")
     angular = read("client/angular.json")
     for key, filename in (("sslCert", "localhost.pem"), ("sslKey", "localhost-key.pem")):
         require(f'"{key}": "./ssl/{filename}"' in angular and "client/ssl/" + filename not in files, key)
@@ -83,7 +90,7 @@ def scan(root, files):
 
 
 def ignores():
-    for name in (".env", ".env.local", "API/appsettings.json", "API/appsettings.Local.json",
+    for name in (".env", ".env.local", ".env.cs-fixture", "API/appsettings.json", "API/appsettings.Local.json",
                  "client/ssl/localhost-key.pem", "client/ssl/localhost.pem", "client/ssl/test.p12",
                  "client/ssl/test.key", "client/ssl/test.pfx", ".env.example", "API/appsettings.Development.json"):
         expected = 1 if name in (".env.example", "API/appsettings.Development.json") else 0
@@ -93,6 +100,7 @@ def ignores():
 
 
 def compose(root, env):
+    env = {**env, "CS_FIXTURE": "cs" + secrets.token_hex(6)}
     empty = root / "empty.env"
     empty.touch()
     args = ["docker", "compose", "--env-file", str(empty), "-f", "docker-compose.yml", "config", "--quiet"]
@@ -111,14 +119,35 @@ def build(root, env):
     run("dotnet", "restore", project, "--configfile", "offline.config", cwd=root, env=env)
     log = run("dotnet", "build", project, "-c", "Release", "--no-restore", cwd=root, env=env)
     print("SEC-010: Release build passed, warning codes", sorted(set(re.findall(rb"warning (\w+\d{4})", log))))
-    # Seed reads a relative file. Only supply a single disposable synthetic member.
     fixture = root / "fixture"
-    (fixture / "Data").mkdir(parents=True)
-    (fixture / "Data/UserSeedData.json").write_text(json.dumps([
-        dict(UserName="fixture", KnownAs="Fixture", Gender="", City="", Country="")
-    ]))
+    fixture.mkdir()
     output = run("dotnet", "../scripts/security/bin/Release/net8.0/Checks.dll", cwd=fixture, env=env)
     require(output.strip() == b"Configuration checks passed.", "unexpected check output")
+    # Exercise actual entry points with isolated configuration and no real destination.
+    api = ["dotnet", "../API/bin/Release/net8.0/API.dll"]
+    secret = secrets.token_hex(48)
+    for supplied in ({}, {"ConnectionStrings__DefaultConnection": secret}):
+        result = subprocess.run([*api, "check-schema"], cwd=fixture, env={**env, **supplied}, capture_output=True, timeout=30)
+        require(result.returncode == 1 and result.stderr.strip() ==
+                b"Missing or invalid required API configuration." and not result.stdout, "host config refusal")
+    # Reserve a closed loopback endpoint so the API cannot reach an existing service.
+    with socket.socket() as reserved:
+        reserved.bind(("127.0.0.1", 0))
+        unavailable = (f"Server=127.0.0.1,{reserved.getsockname()[1]};Initial Catalog=CS_Test;"
+                       "Integrated Security=True;Connect Timeout=1;ConnectRetryCount=0")
+        result = subprocess.run([*api, "check-schema"], cwd=fixture,
+                                env=dict(env, TokenKey=secret, ConnectionStrings__DefaultConnection=unavailable),
+                                capture_output=True, timeout=30)
+        output = result.stderr + result.stdout
+        require(result.returncode == 1 and b"Database initialisation failed." in output
+                and all(x not in output for x in (b"127.0.0.1", secret.encode(), b"Exception")),
+                "unavailable database refusal")
+    descriptor = dict(marker="non-test", port=1433, sa=secret, app=secrets.token_hex(48))
+    result = subprocess.run([*api, "setup-disposable"], cwd=fixture, env={**env, "DOTNET_ENVIRONMENT": "Development"},
+                            input=json.dumps(descriptor).encode(), capture_output=True, timeout=30)
+    require(result.returncode == 1 and result.stderr.strip() ==
+            b"Database initialisation failed. Check configuration and database availability."
+            and not result.stdout, "unsafe setup refusal")
     print("SEC-011 through SEC-016: startup and seed regression checks passed")
     print("SEC-002/006/009: isolated startup, opt-in and sanitised errors passed")
 

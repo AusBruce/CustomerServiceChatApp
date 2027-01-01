@@ -2,7 +2,9 @@
 
 [Issue #24](https://github.com/AusBruce/CustomerServiceChatApp/issues/24) · [Local configuration](local-configuration.md) · [Sprint evidence](../sprints/sprint-01/tracking.md)
 
-This P0 change addresses [TD-001 and TD-003](../audit/technical-debt-register.md) under [Q77 and Q90](../requirements/decisions.md), [D8](../prototype/product-owner-decisions.md) and [ADR-012](../adr/ADR-012-incremental-migration.md). It retains legacy authentication and in-process database setup. CS-009 owns broader contribution policy.
+This historical CS-008 record describes the merge at `6285418`. [CS-010 and CS-013](local-configuration.md) supersede the setup and startup instructions. The harness now checks a read-only readiness gate, explicit setup refusal, unavailable loopback SQL and synthetic seed data.
+
+This P0 change addressed [TD-001 and TD-003](../audit/technical-debt-register.md) under [Q77 and Q90](../requirements/decisions.md), [D8](../prototype/product-owner-decisions.md) and [ADR-012](../adr/ADR-012-incremental-migration.md). It retains legacy authentication and in-process database setup. CS-009 owns broader contribution policy.
 
 ## Redacted inventory
 

@@ -4,6 +4,9 @@ namespace API;
 
 public static class StartupGate
 {
+    public static Task<int> ReadyAsync(Func<Task> check, Action serve, Action<string> report) =>
+        RunAsync(check, null, _ => throw new InvalidOperationException(), serve, report);
+
     public static async Task<int> RunAsync(Func<Task> initialise, DevelopmentSeed? seed,
         Func<DevelopmentSeed, Task> provision, Action serve, Action<string> report)
     {
