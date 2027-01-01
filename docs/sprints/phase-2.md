@@ -20,6 +20,13 @@
 | CS-020 | Backlog | In Progress | 2027-01-01T22:10:54+11:00 · Provisional on CS-019. Angular 19 checkpoint 79dc5a7. |
 | CS-021 | Backlog | In Progress | 2027-01-01T22:14:00+11:00 · Provisional on CS-020. Angular 20 checkpoint 6b46ba5. |
 | CS-022 | Backlog | In Progress | 2027-01-01T22:16:28+11:00 · Provisional on CS-021. Angular 22 qualification after dc1d07f. |
+| CS-016 | In Progress | Blocked | 2027-01-01T22:28:22+11:00 · Saved `1b938b6`. Publication awaits owner merge of #123 and renewed checks on main. |
+| CS-017 | In Progress | Blocked | 2027-01-01T22:28:22+11:00 · Saved `1b938b6`. Publication awaits owner merge of #123 and renewed checks on main. |
+| CS-018 | In Progress | Blocked | 2027-01-01T22:28:23+11:00 · Saved `253740e`. Publication awaits owner merge of #123 and renewed checks on main. |
+| CS-019 | In Progress | Blocked | 2027-01-01T22:28:24+11:00 · Saved `79dc5a7`. Publication awaits owner merge of #123 and renewed checks on main. |
+| CS-020 | In Progress | Blocked | 2027-01-01T22:28:24+11:00 · Saved `6b46ba5`. Publication awaits owner merge of #123 and renewed checks on main. |
+| CS-021 | In Progress | Blocked | 2027-01-01T22:28:25+11:00 · Saved `dc1d07f`. Publication awaits owner merge of #123 and renewed checks on main. |
+| CS-022 | In Progress | Blocked | 2027-01-01T22:28:26+11:00 · Saved `7a0522d`. Publication awaits owner merge of #123 and renewed checks on main. |
 
 ## Recovery
 
@@ -28,3 +35,8 @@ The owner must merge [#123](https://github.com/AusBruce/CustomerServiceChatApp/p
 | Track | Saved branch and evidence |
 | --- | --- |
 | CS-016 and CS-017 | `refactor/CS-016-CS-017-dotnet10-and-safe-projections` at `1b938b6`. [Prior build](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53129617189) passed 9/9. [Linux rehearsal](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53130296419) passed 15/15, 1887/2283 lines and 66/69 changed. Populated SQL upgrade, both managed hub transports, repeated starts and denial checks passed. |
+| CS-018 through CS-022 | `refactor/CS-018-CS-022-angular-modernisation` at `1d28e6d`. Each major passed a locked install, peer check, both TypeScript checks, isolated build and Chrome tests. Final 14/14, 258/525 lines, 31/39 changed. The compressed JS and CSS measured 327,153 bytes, up 6.19% from Angular 17. |
+
+The first [combined run](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53131924773) stopped before SQL test discovery. The [diagnostic run](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53132711016) isolated the failure to the desktop message socket. Chrome denied loopback WebSockets on an in-memory page. SignalR could still deliver over Server-Sent Events. Granting the disposable origin local network permission enabled actual WebSocket frame checks at 390 and 1366 pixels. At 390 pixels a separate card layout correction kept the Interests tab reachable. Check the [combined rehearsal](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53133320835) at `f9ab525` before resuming. This verification branch must stay separate from both PRs.
+
+The seven Issues represent 23 points, all withheld. After the owner merge, check prerequisites and restore eligible items through Ready and In Progress before moving them to In Review. Keep the full list of individual ticket IDs in grouped PR titles for the delivery verifier.
