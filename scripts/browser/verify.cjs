@@ -12,6 +12,8 @@ let stage = 'initialization';
 async function signIn(browser, username, width) {
   stage = 'registration';
   const page = await browser.newPage({viewport:{width,height:900}});
+  // Playwright fulfills the document in memory. Chrome requires permission for its loopback socket.
+  await page.context().grantPermissions(['local-network-access'], {origin});
   page.setDefaultTimeout(15000);
   await page.route('**/*', route => {
     const request = route.request();
@@ -83,7 +85,6 @@ async function thread(page, peer, expected) {
       (!messageSocket ? ' opening socket' : groupReceived ? ' history after group' : ' joining group');
     throw error;
   }
-  console.log(viewport + (deepLink ? ' direct link' : ' shortcut') + ' received WebSocket history');
   return {delivered};
 }
 
@@ -112,6 +113,9 @@ async function main() {
     await first.getByRole('button',{name:'Send', exact:true}).click();
     await withinTimeout(Promise.all([a.delivered, b.delivered]));
     for (const page of [first,second]) await page.getByText(content,{exact:true}).waitFor();
+    stage = '390px Interests navigation after delivery';
+    await second.locator('tabset .nav-link', {hasText:'Interests'}).click();
+    await second.waitForURL('**/members/first?tab=Interests');
     await thread(second,'first');
     stage = 'reloaded conversation';
     await second.getByText(content,{exact:true}).waitFor();
