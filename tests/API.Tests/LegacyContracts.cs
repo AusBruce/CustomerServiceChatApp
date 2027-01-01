@@ -27,7 +27,7 @@ public class SetupGuards
     }
 }
 
-public class LegacyContracts(SqlFixture sql) : IClassFixture<SqlFixture>
+public partial class LegacyContracts(SqlFixture sql) : IClassFixture<SqlFixture>
 {
     private async Task<HttpClient> Login(WebApplicationFactory<Program> host, string name)
     {
@@ -56,6 +56,7 @@ public class LegacyContracts(SqlFixture sql) : IClassFixture<SqlFixture>
         }
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/messages/thread/bob")).StatusCode);
         using var member = await Login(host, "alice");
+        Assert.Equal(HttpStatusCode.Forbidden, (await member.GetAsync("/api/admin/users-with-roles")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await member.GetAsync("/api/messages/thread/bob")).StatusCode);
     }
 

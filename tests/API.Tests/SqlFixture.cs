@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -85,7 +86,13 @@ public sealed class SqlFixture : IAsyncLifetime
         }
     }
 
-    internal DataContext Database() => new(new DbContextOptionsBuilder<DataContext>().UseSqlServer(connection).Options);
+    internal DataContext Database(Action? countCommand = null)
+    {
+        var options = new DbContextOptionsBuilder<DataContext>().UseSqlServer(connection);
+        if (countCommand != null)
+            options.LogTo(_ => countCommand(), [RelationalEventId.CommandExecuted]);
+        return new DataContext(options.Options);
+    }
     internal WebApplicationFactory<Program> Host() => new TestHost(connection, key);
 
     public async Task DisposeAsync()
