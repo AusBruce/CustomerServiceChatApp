@@ -42,27 +42,48 @@ async function signIn(browser, username, width) {
 }
 
 async function thread(page, peer, expected) {
-  stage = 'restored session and peer profile';
+  const viewport = page.viewportSize().width + 'px';
+  stage = viewport + ' restored session and peer profile';
   let confirmMessage;
   const delivered = new Promise(resolve => { confirmMessage = resolve; });
+  let messageSocket = false;
+  let groupReceived = false;
   const history = new Promise(resolve => {
     page.on('websocket', socket => {
-      if (new URL(socket.url()).pathname === '/hubs/message')
+      if (new URL(socket.url()).pathname === '/hubs/message') {
+        messageSocket = true;
         socket.on('framereceived', frame => {
           for (const record of String(frame.payload).split('\x1e').filter(Boolean)) {
             const event = JSON.parse(record);
+            if (event.target === 'UpdatedGroup') groupReceived = true;
             if (event.target === 'ReceiveMessageThread') resolve();
             if (event.target === 'NewMessage' && event.arguments[0].content === expected) confirmMessage();
           }
         });
+      }
     });
   });
   const deepLink = !expected;
   await page.goto(origin + '/members/' + peer + (deepLink ? '?tab=Messages' : ''));
   await page.getByText('Online now').waitFor();
-  stage = 'WebSocket handshake and history';
-  if (!deepLink) await page.getByRole('button',{name:'Message', exact:true}).click();
-  await withinTimeout(history);
+  if (!deepLink) {
+    stage = viewport + ' Message click';
+    const button = page.getByRole('button',{name:'Message', exact:true});
+    try {
+      await button.click();
+    } catch (error) {
+      if (error.message.includes('intercepts pointer events')) stage += ' intercepted';
+      throw error;
+    }
+  }
+  try {
+    await withinTimeout(history);
+  } catch (error) {
+    stage = viewport + (deepLink ? ' direct link' : ' shortcut') +
+      (!messageSocket ? ' opening socket' : groupReceived ? ' history after group' : ' joining group');
+    throw error;
+  }
+  console.log(viewport + (deepLink ? ' direct link' : ' shortcut') + ' received WebSocket history');
   return {delivered};
 }
 
