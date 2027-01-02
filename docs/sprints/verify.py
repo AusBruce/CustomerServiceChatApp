@@ -79,6 +79,7 @@ forecasts = {
     'phase-2.md': {'CS-016': 6, 'CS-017': 7, 'CS-018': 7, 'CS-019': 8,
                    'CS-020': 8, 'CS-021': 9, 'CS-022': 9},
     'phase-3.md': {'CS-023': 10, 'CS-024': 11, 'CS-025': 12, 'CS-026': 13, 'CS-027': 10},
+    'phase-4.md': {'CS-028': 14, 'CS-029': 14, 'CS-030': 15, 'CS-031': 16},
 } if delivery else {}
 future = {}
 assert set(b.mapping) == set(b.records)
@@ -89,7 +90,7 @@ accepted_at = {}
 status = workflow(accepted_at)
 for filename, planned in forecasts.items():
     check_forecast(planned, {k: b.tickets[k[3:]].points for k in planned}, status,
-                   {'phase-1.md': 17, 'phase-2.md': 23, 'phase-3.md': 19}[filename])
+                   {'phase-1.md': 17, 'phase-2.md': 23, 'phase-3.md': 19, 'phase-4.md': 14}[filename])
     status.update(transitions((here/filename).read_text(encoding='utf8'),
                               dict.fromkeys(planned, 'Backlog'), b.base, lookup, delivery,
                               {k: ['CS-'+d for d in b.tickets[k[3:]].deps] for k in planned},
