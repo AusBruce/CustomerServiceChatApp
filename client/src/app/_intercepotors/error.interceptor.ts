@@ -1,13 +1,13 @@
 import { HttpInterceptorFn, } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { NavigationExtras, Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { Notifications } from '../notifications';
 import { catchError } from 'rxjs';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   const router = inject (Router);
-  const toastr = inject (ToastrService);
+  const notifications = inject (Notifications);
   
   return next(req).pipe(
     catchError(error =>{
@@ -23,13 +23,13 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
               }
               throw modalStateErrors.flat();
             } else{
-              toastr.error(error.error,error.status)
+              notifications.error(error.error,error.status)
             }
            
             break;
         
             case 401:
-              toastr.error('Unauthorised',error.status)
+              notifications.error('Unauthorised',error.status)
               break;
 
 
@@ -45,7 +45,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
     default:
 
-    toastr.error('Something unexpected went wrong')
+    notifications.error('Something unexpected went wrong')
             break;
         }
       } throw error;

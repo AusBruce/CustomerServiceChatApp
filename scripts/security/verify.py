@@ -37,6 +37,8 @@ def scan(root, files):
                 ": 'New password', ['Demo password', 'Incorrect entry']);")
     exceptions = {
         "docker-compose.yml": compose_line.encode(),
+        # @inquirer/prompts 8.8.0 declares this npm dependency. Match the whole line only.
+        "client/package-lock.json": b'"@inquirer/password"' + b': "^5.3.0",',
         "prototype/customer-service/scripts/account.js": selector.encode(),
     }
     for name in files:
