@@ -143,6 +143,7 @@ internal static class HttpSafety
             if (origin.Count == 0) return true;
             if (origin.Count != 1) return false;
             if (origin[0] == "https://" + request.Host) return true;
+            if (request.Path.StartsWithSegments("/api/v1")) return false;
             return Origins.Contains(origin[0], StringComparer.Ordinal) &&
                 !request.Headers.ContainsKey("Cookie") && !request.Headers.ContainsKey("Authorization") &&
                 !request.Headers.ContainsKey("Upgrade");
