@@ -25,4 +25,11 @@
 
 - The [provisioning rehearsal](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53261461344) passed 76 backend tests and 14 Chrome tests. The reviewed `feature/CS-028-CS-029-identity-provisioning` checkpoint `204553b` also includes a macOS certificate import fix and private configuration instructions.
 - The [combined rehearsal](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53262044457) passed 100 backend tests and 14 Chrome tests, including the correction for nested database provider failures. The [expanded rehearsal](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53262395462) adds registration through logout and conversation denial. Independent agent review covered `feature/CS-030-CS-031-authentication-authorisation` at `1a9254c`. Neither rehearsal branch nor its trigger belongs in main.
-- After the owner merges [persistence](https://github.com/AusBruce/CustomerServiceChatApp/pull/129), refresh and reverify [HTTP safety](https://github.com/AusBruce/CustomerServiceChatApp/pull/130) before manual merge. Reconcile provisioning with the accepted main tree, verify and open its direct PR. Repeat for sessions and authorisation only after provisioning merges. Require independent review and manual owner approval at each final head.
+
+## Handover after persistence acceptance
+
+The owner merged [persistence](https://github.com/AusBruce/CustomerServiceChatApp/pull/129). CS-024 and CS-025 are accepted. The [isolated rehearsal](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53265906614) combines refreshed HTTP safety and both saved checkpoints. Never merge the rehearsal branch.
+
+1. Await owner merge and acceptance of [HTTP safety](https://github.com/AusBruce/CustomerServiceChatApp/pull/130) before refreshing CS-028 and CS-029 with main.
+2. Once both provisioning tickets are accepted, refresh CS-030 and CS-031 with main. CS-031 still depends on CS-030.
+3. For each group open a separate direct PR to main, repeat all checks and obtain independent review and manual owner approval.
