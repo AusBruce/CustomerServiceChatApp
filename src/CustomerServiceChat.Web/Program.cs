@@ -22,6 +22,7 @@ public sealed class Program
 
         builder.Services.AddAccountProvisioning();
         builder.Services.AddPortalSessions();
+        builder.Services.AddConversationAccess();
         builder.AddHttpSafety();
         builder.AddPortalSecurity();
         var app = builder.Build();

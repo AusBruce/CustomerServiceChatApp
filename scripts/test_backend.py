@@ -13,7 +13,7 @@ import local
 SUITES = {
     'API.Tests': ('LegacyContracts',),
     'CustomerServiceChat.ArchitectureTests': ('BoundaryTests',),
-    'CustomerServiceChat.UnitTests': ('ModuleContractTests',),
+    'CustomerServiceChat.UnitTests': ('ModuleContractTests', 'ConversationPolicyTests'),
     'CustomerServiceChat.IntegrationTests': ('HostTests', 'HttpSafetyTests'),
 }
 
@@ -23,6 +23,7 @@ SUITES['CustomerServiceChat.IntegrationTests'] += (
     'SupportModelTests', 'MigrationTests', 'IdentitySchemaTests',
     'ConversationSchemaTests', 'QueryPlanTests', 'MessageSchemaTests',
     'AccountPolicyTests', 'IdentityProvisioningTests', 'RegistrationBoundaryTests', 'RegistrationTests',
+    'PortalSecurityTests', 'PortalSessionTests', 'ConversationAccessTests',
 )
 
 
