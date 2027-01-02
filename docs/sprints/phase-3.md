@@ -36,6 +36,9 @@
 | CS-025 | In Progress | In Review | 2027-01-02T17:33:15+11:00 · Provisional on CS-024. [PR #129](https://github.com/AusBruce/CustomerServiceChatApp/pull/129) against main, subject to owner approval. |
 | CS-026 | In Progress | In Review | 2027-01-02T17:33:16+11:00 · Provisional on CS-025. [PR #129](https://github.com/AusBruce/CustomerServiceChatApp/pull/129) against main, subject to owner approval. |
 | CS-027 | In Progress | In Review | 2027-01-02T17:33:16+11:00 · [PR #130](https://github.com/AusBruce/CustomerServiceChatApp/pull/130) against main, subject to owner approval. |
+| CS-024 | In Review | Done | 2027-01-02T18:26:07+11:00 · [PR #129](https://github.com/AusBruce/CustomerServiceChatApp/pull/129) merged into main 6e0336c169bbf7961f2e3a613f73ccce03401253. Verified isolated Identity, sessions and migration reversal. |
+| CS-025 | In Review | Done | 2027-01-02T18:26:11+11:00 · [PR #129](https://github.com/AusBruce/CustomerServiceChatApp/pull/129) merged into main 6e0336c169bbf7961f2e3a613f73ccce03401253. Verified lifecycle constraints and the concurrent slot winner. |
+| CS-026 | In Review | Done | 2027-01-02T18:26:15+11:00 · [PR #129](https://github.com/AusBruce/CustomerServiceChatApp/pull/129) merged into main 6e0336c169bbf7961f2e3a613f73ccce03401253. Verified sequencing, replay and atomic rollback. |
 
 ## Verification and recovery
 
@@ -55,6 +58,10 @@ All three branches now include the owner-merged Phase 2 tree `0a9e67a`. The [arc
 
 [PR #127](https://github.com/AusBruce/CustomerServiceChatApp/pull/127) merged at 17:28:39 Melbourne time. The tree equals the reviewed `f6e6e4d`. [Final verification](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53241821199) passed 21 backend and 14 Chrome tests. CS-023 contributes three points for a cumulative 50 across 16 accepted implementation tickets.
 
-[Persistence](https://github.com/AusBruce/CustomerServiceChatApp/pull/129) at `ea0cba5` and [HTTP safety](https://github.com/AusBruce/CustomerServiceChatApp/pull/130) at `89a7fe4` are separate main-based reviews. The 16 remaining points await acceptance. Merge persistence manually first. Incorporate main into HTTP, preserve both suite gates and both EF checks, then repeat validation and independent review before manual approval. Track [Phase 4](phase-4.md) separately.
+## Persistence accepted · 2 January 2027
 
-The [persistence run](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53260665060) passed 42 backend tests, including 17 real SQL cases. Both EF model checks passed. The [HTTP run](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53260668955) passed 43 backend tests, including 22 HTTP cases. Both ran 14 Angular 22 browser tests. These separate results do not establish combined acceptance.
+The owner merged [#129](https://github.com/AusBruce/CustomerServiceChatApp/pull/129) at 18:21:16 Melbourne time and [#131](https://github.com/AusBruce/CustomerServiceChatApp/pull/131) at 18:21:38. The persistence merge matches the reviewed `ea0cba5` tree. [Linux verification](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53260665060) passed both EF checks, 42 backend tests including 17 SQL Server cases, and 14 Angular tests. Concurrent appends committed sequences 1 and 2. A replay kept one message and both forced failures restored the empty stream.
+
+CS-024, CS-025 and CS-026 added 5, 5 and 3 points in dependency order. Phase 3 has 16 of 19 points accepted. The cumulative total is 63 across 19 implementation tickets.
+
+[CS-027 in #130](https://github.com/AusBruce/CustomerServiceChatApp/pull/130) at `64f0432` now includes main `32d7d90`. [Combined checks](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53265898209) cover both suite manifests and both EF snapshots. The three points remain in review pending owner approval and merge. See the [Phase 4 handover](phase-4.md).
