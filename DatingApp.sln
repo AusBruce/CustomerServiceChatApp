@@ -9,6 +9,20 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "API.Tests", "tests\API.Tests\API.Tests.csproj", "{5138CBC1-6D62-416E-9398-3415FF3878E7}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomerServiceChat.Modules", "src\CustomerServiceChat.Modules\CustomerServiceChat.Modules.csproj", "{54242358-2A82-43B9-AFCB-99DCEF7C0030}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomerServiceChat.Sql", "src\CustomerServiceChat.Sql\CustomerServiceChat.Sql.csproj", "{4362AA15-7609-4653-A2CF-78E8B30D8242}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomerServiceChat.Web", "src\CustomerServiceChat.Web\CustomerServiceChat.Web.csproj", "{C2653E59-4713-4EAC-92CA-07CA5FA571E0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomerServiceChat.ArchitectureTests", "tests\CustomerServiceChat.ArchitectureTests\CustomerServiceChat.ArchitectureTests.csproj", "{0744232F-0A55-45B6-91DB-3540E9F437B0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomerServiceChat.IntegrationTests", "tests\CustomerServiceChat.IntegrationTests\CustomerServiceChat.IntegrationTests.csproj", "{FB6BEBFA-D2FA-45F2-AEBD-94C0BF33F0D5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomerServiceChat.UnitTests", "tests\CustomerServiceChat.UnitTests\CustomerServiceChat.UnitTests.csproj", "{4042E351-9D9E-4477-A5E6-6B89AA667736}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,11 +37,41 @@ Global
 		{5138CBC1-6D62-416E-9398-3415FF3878E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5138CBC1-6D62-416E-9398-3415FF3878E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5138CBC1-6D62-416E-9398-3415FF3878E7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{54242358-2A82-43B9-AFCB-99DCEF7C0030}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54242358-2A82-43B9-AFCB-99DCEF7C0030}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54242358-2A82-43B9-AFCB-99DCEF7C0030}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54242358-2A82-43B9-AFCB-99DCEF7C0030}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4362AA15-7609-4653-A2CF-78E8B30D8242}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4362AA15-7609-4653-A2CF-78E8B30D8242}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4362AA15-7609-4653-A2CF-78E8B30D8242}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4362AA15-7609-4653-A2CF-78E8B30D8242}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2653E59-4713-4EAC-92CA-07CA5FA571E0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2653E59-4713-4EAC-92CA-07CA5FA571E0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2653E59-4713-4EAC-92CA-07CA5FA571E0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2653E59-4713-4EAC-92CA-07CA5FA571E0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0744232F-0A55-45B6-91DB-3540E9F437B0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0744232F-0A55-45B6-91DB-3540E9F437B0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0744232F-0A55-45B6-91DB-3540E9F437B0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0744232F-0A55-45B6-91DB-3540E9F437B0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB6BEBFA-D2FA-45F2-AEBD-94C0BF33F0D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB6BEBFA-D2FA-45F2-AEBD-94C0BF33F0D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB6BEBFA-D2FA-45F2-AEBD-94C0BF33F0D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB6BEBFA-D2FA-45F2-AEBD-94C0BF33F0D5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4042E351-9D9E-4477-A5E6-6B89AA667736}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4042E351-9D9E-4477-A5E6-6B89AA667736}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4042E351-9D9E-4477-A5E6-6B89AA667736}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4042E351-9D9E-4477-A5E6-6B89AA667736}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{5138CBC1-6D62-416E-9398-3415FF3878E7} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{54242358-2A82-43B9-AFCB-99DCEF7C0030} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{4362AA15-7609-4653-A2CF-78E8B30D8242} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{C2653E59-4713-4EAC-92CA-07CA5FA571E0} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{0744232F-0A55-45B6-91DB-3540E9F437B0} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{FB6BEBFA-D2FA-45F2-AEBD-94C0BF33F0D5} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{4042E351-9D9E-4477-A5E6-6B89AA667736} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal
