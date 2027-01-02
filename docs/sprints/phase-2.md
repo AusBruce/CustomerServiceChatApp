@@ -51,7 +51,7 @@
 
 ## Recovery
 
-The owner merged [#123](https://github.com/AusBruce/CustomerServiceChatApp/pull/123) at `62ac9afe`. Both branches incorporated the merged prerequisite. Their application trees match the previously verified checkpoints. Both upgrades require manual approval. Never merge temporary verification branches. No Phase 3 work.
+The owner merged [#123](https://github.com/AusBruce/CustomerServiceChatApp/pull/123) at `62ac9afe`. Both branches incorporated the merged prerequisite. Their application trees match the previously verified checkpoints. Both upgrades require manual approval. Never merge temporary verification branches.
 
 | Track | Saved branch and evidence |
 | --- | --- |
@@ -60,4 +60,10 @@ The owner merged [#123](https://github.com/AusBruce/CustomerServiceChatApp/pull/
 
 The first [combined run](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53131924773) stopped before SQL test discovery. The [diagnostic run](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53132711016) isolated the failure to the desktop message socket. Chrome denied loopback WebSockets on an in-memory page. SignalR could still deliver over Server-Sent Events. Granting the disposable origin local network permission enabled actual WebSocket frame checks at 390 and 1366 pixels. At 390 pixels a separate card layout correction kept the Interests tab reachable. The [combined rehearsal](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53133320835) at `f9ab525` passed all three jobs, including two Chrome clients exchanging WebSocket messages and reloading persisted history. This verification branch must stay separate from both PRs.
 
-The seven Issues represent 23 points, all withheld. Repeat CI and independent review on the final heads before manual approval. Accept each ticket only after its own prerequisites and verified merge.
+The seven Issues represent 23 points, all withheld. Accept each ticket only after its own prerequisites and verified merge.
+
+## Handover · 2 January 2027
+
+The owner merged [#125](https://github.com/AusBruce/CustomerServiceChatApp/pull/125) at `173512595a7c33ff7b94a65d4e0bee0ae229105d` at 11:59:06 Melbourne time. Its tree matches the reviewed `834a196`. [#126](https://github.com/AusBruce/CustomerServiceChatApp/pull/126) incorporated that main by merge at `d8e23ff`. Independent delta review and [all three jobs](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53229994068) passed, including 15 backend and 14 browser tests. Backend lines 1887/2283 and frontend 258/525.
+
+Await owner merge of #126, verify both tracks on main, then reconcile the seven Issues in dependency order. The group holds 23 points pending that acceptance. Preserve the 24 already accepted, including the original seven in Sprint 1. See the [Phase 3 forecast](phase-3.md).
