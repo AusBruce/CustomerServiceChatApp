@@ -110,12 +110,14 @@ public sealed class SupportSqlFixture : IAsyncLifetime
         return user.Id;
     }
 
-    internal async Task Reject(object row, params int[] expected)
+    internal async Task<int> Reject(object row, params int[] expected)
     {
         await using var db = Open();
         db.Add(row);
         var error = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
-        Assert.Contains(Assert.IsType<SqlException>(error.InnerException).Number, expected);
+        var number = Assert.IsType<SqlException>(error.InnerException).Number;
+        Assert.Contains(number, expected);
+        return number;
     }
 
     public async Task DisposeAsync()
