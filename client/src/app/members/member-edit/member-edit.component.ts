@@ -1,19 +1,19 @@
-import { Component, HostListener, OnInit,ViewChild,inject } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Member } from '../../_models/member';
 import { AccountService } from '../../_services/account.service';
 import { MembersService } from '../../_services/members.service';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { FormsModule, NgForm } from '@angular/forms';
-import { ToastrService } from 'ngx-toastr';
+import { Notifications } from '../../notifications';
 import { PhotoEditorComponent } from "../photo-editor/photo-editor.component";
 import { TimeagoModule } from 'ngx-timeago';
 import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-member-edit',
-  standalone: true,
   imports: [TabsModule, FormsModule, PhotoEditorComponent,DatePipe,TimeagoModule],
   templateUrl: './member-edit.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './member-edit.component.css'
 })
 export class MemberEditComponent implements OnInit {
@@ -29,7 +29,7 @@ export class MemberEditComponent implements OnInit {
 
   private memberService = inject(MembersService);
 
-  private toastr = inject(ToastrService);
+  private notifications = inject(Notifications);
   
   ngOnInit(): void {
     this.loadMember()
@@ -50,7 +50,7 @@ export class MemberEditComponent implements OnInit {
   updateMember(){
     this.memberService.updateMember(this.editForm?.value).subscribe({
       next: _ =>{
-        this.toastr.success("Profile updated successfully")
+        this.notifications.success("Profile updated successfully")
     this.editForm?.reset(this.member);
 
       }

@@ -46,19 +46,28 @@
 
       }
 
-   @if (!accountService.currentUser()) {  <form #loginForm="ngForm"   (ngSubmit)="login()"   class="d-flex" autocomplete="off">
-    <input  name="username" 
-    [(ngModel)]="model.username"     
-    class="form-control me-2" 
-    placeholder="Username" >
+      @if (!accountService.currentUser()) {
+        <form #loginForm="ngForm" (ngSubmit)="loginForm.valid && login()" class="d-flex" autocomplete="off">
+          <div class="me-2">
+            <input name="username" [(ngModel)]="model.username" #username="ngModel" required
+                   class="form-control" placeholder="Username" aria-label="Username"
+                   [attr.aria-invalid]="loginForm.submitted && username.invalid">
+            @if (loginForm.submitted && username.invalid) {
+              <div role="alert" class="text-light">Enter your username</div>
+            }
+          </div>
+          <div class="me-2">
+            <input name="password" type="password" [(ngModel)]="model.password" #passwordField="ngModel" required
+                   class="form-control" placeholder="Password" aria-label="Password"
+                   [attr.aria-invalid]="loginForm.submitted && passwordField.invalid">
+            @if (loginForm.submitted && passwordField.invalid) {
+              <div role="alert" class="text-light">Enter your password</div>
+            }
+          </div>
+          <button class="btn btn-success" type="submit">Login</button>
+        </form>
+      }
 
-    <input 
-    name="password"
-    [(ngModel)]="model.password"
-    class="form-control me-2" placeholder="Password" type="password" >
-    <button class="btn btn-success" type="submit">Login</button>
-  </form>
-}
       
       </div>
    
