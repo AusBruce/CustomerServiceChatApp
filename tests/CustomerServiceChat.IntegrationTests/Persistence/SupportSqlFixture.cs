@@ -87,6 +87,9 @@ public sealed class SupportSqlFixture : IAsyncLifetime
         return new SupportDbContext(builder.Options);
     }
 
+    internal string ConnectionString => connection;
+    internal string Machine => host;
+
     internal SupportDbContext Open() => Context(connection);
     internal async Task<SupportDbContext> Blank() => Context(await CreateDatabase());
 
