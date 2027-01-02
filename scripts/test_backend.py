@@ -18,6 +18,13 @@ SUITES = {
 }
 
 
+# Require each relational contract even when other integration tests pass.
+SUITES['CustomerServiceChat.IntegrationTests'] += (
+    'SupportModelTests', 'MigrationTests', 'IdentitySchemaTests',
+    'ConversationSchemaTests', 'QueryPlanTests', 'MessageSchemaTests',
+)
+
+
 def projects(root):
     found = {p.relative_to(root) for p in (root / 'tests').rglob('*.csproj')}
     expected = {Path('tests', name, name + '.csproj') for name in SUITES}
