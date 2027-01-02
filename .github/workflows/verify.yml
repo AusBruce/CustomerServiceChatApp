@@ -110,7 +110,9 @@ jobs:
       - name: Isolated legacy, architecture, unit and integration suites
         run: python3 -B scripts/test_backend.py
       - name: Report backend coverage
-        run: python3 -B scripts/coverage_report.py backend
+        run: |
+          python3 -B scripts/coverage_report.py backend
+          BASE_SHA=1d670540636113e0bc682a79f5066c8be5ea4c62 python3 -B scripts/coverage_report.py backend
 
   frontend:
     needs: repository
