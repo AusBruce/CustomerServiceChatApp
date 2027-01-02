@@ -40,6 +40,20 @@ def measurements(side):
     return files
 
 
+def application_totals(files):
+    # Retain the complete report. Also show how much measured execution comes
+    # from production code outside the EF migrations and model snapshots.
+    totals = []
+    for prefix in ('API/', 'src/'):
+        hits = [hit for name, lines in files.items()
+                if name.startswith(prefix) and '/Migrations/' not in name
+                for hit in lines.values()]
+        if not any(hits):
+            raise SystemExit('No non-migration execution under ' + prefix)
+        totals.append(f'{prefix} {sum(hits)}/{len(hits)}')
+    return 'Backend excluding EF migrations: ' + ', '.join(totals)
+
+
 def changes(name, base):
     data = subprocess.check_output(['git', 'diff', '--no-renames', '-U0', base,
                                     'HEAD', '--', name])
@@ -74,6 +88,8 @@ if __name__ == '__main__':
     base = os.environ['BASE_SHA']
     reports = ['PR ' + summary(side, files, base)]
     main = subprocess.check_output(['git', 'merge-base', 'origin/main', 'HEAD'], text=True).strip()
+    if side == 'backend':
+        reports.append(application_totals(files))
     if main != base:
         reports.append('Stack ' + summary(side, files, main))
     for result in reports:
