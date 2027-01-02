@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "customerservicechat.modules": {
+        "type": "Project"
+      },
+      "customerservicechat.sql": {
+        "type": "Project",
+        "dependencies": {
+          "CustomerServiceChat.Modules": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}
