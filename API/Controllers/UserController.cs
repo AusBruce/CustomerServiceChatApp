@@ -5,7 +5,6 @@ using API.Entities;
 using API.Extensions;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +13,7 @@ namespace API.Controllers;
 
 [Authorize]
 // /api/users
-public class UsersController(IUnitOfWork unitOfWork, IMapper mapper, IPhotoService photoService) : BaseApiController
+public class UsersController(IUnitOfWork unitOfWork, IPhotoService photoService) : BaseApiController
 {
 
 
@@ -52,7 +51,11 @@ public async Task<ActionResult<MemberDto>> GetUser(string username)
 
         if (user == null) return BadRequest("Could not find user");
 
-        mapper.Map(memberUpdateDto, user);
+        user.Introduction = memberUpdateDto.Introduction;
+        user.LookingFor = memberUpdateDto.LookingFor;
+        user.Interests = memberUpdateDto.Interests;
+        user.City = memberUpdateDto.City!;
+        user.Country = memberUpdateDto.Country!;
 
         if (await unitOfWork.Complete()) return NoContent();
 
@@ -83,7 +86,7 @@ public async Task<ActionResult<MemberDto>> GetUser(string username)
         
         if (await unitOfWork.Complete()) 
             return CreatedAtAction(nameof(GetUser), 
-                new {username = user.UserName}, mapper.Map<PhotoDto>(photo));
+                new {username = user.UserName}, new PhotoDto { Id = photo.Id, Url = photo.Url, IsMain = photo.IsMain });
         return BadRequest("Problem adding photo");
     }
 

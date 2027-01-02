@@ -3,19 +3,17 @@ using API.DTOs;
 using API.Entities;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Data;
 
-public  class UserRepository(DataContext context,IMapper mapper) : IUserRepository
+public  class UserRepository(DataContext context) : IUserRepository
 {
     public async Task<MemberDto?> GetMemberAsync(string username)
     {
         return await context.Users
         .Where(x => x.UserName == username)
-        .ProjectTo<MemberDto>(mapper.ConfigurationProvider)
+        .Select(DtoProjections.Member)
         .SingleOrDefaultAsync();
     }
 
@@ -46,7 +44,7 @@ public  class UserRepository(DataContext context,IMapper mapper) : IUserReposito
 
       
 
-        return await PagedList<MemberDto>.CreateAsync(query.ProjectTo<MemberDto>(mapper.ConfigurationProvider),
+        return await PagedList<MemberDto>.CreateAsync(query.Select(DtoProjections.Member),
             userParams.PageNumber, userParams.PageSize);
 
     }

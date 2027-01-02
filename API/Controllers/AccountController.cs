@@ -4,15 +4,13 @@ using API.Data;
 using API.DTOs;
 using API.Entities;
 using API.Interfaces;
-using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Controllers;
 
-public class AccountController(UserManager<AppUser> userManager,ITokenService tokenService,
-IMapper mapper) : BaseApiController
+public class AccountController(UserManager<AppUser> userManager,ITokenService tokenService) : BaseApiController
 {
 [HttpPost("register")] // account/register
 public async Task<ActionResult<UserDto>> Register(RegisterDto registerDto)
@@ -24,9 +22,15 @@ public async Task<ActionResult<UserDto>> Register(RegisterDto registerDto)
 
         
 
-        var user = mapper.Map<AppUser>(registerDto);
-
-            user.UserName = registerDto.UserName.ToLower();
+    var user = new AppUser
+    {
+        UserName = registerDto.UserName.ToLower(),
+        KnownAs = registerDto.KnownAs!,
+        Gender = registerDto.Gender!,
+        DateOfBirth = DateOnly.Parse(registerDto.DateOfBirth!),
+        City = registerDto.City!,
+        Country = registerDto.Country!
+    };
     
 
     var result = await userManager.CreateAsync(user, registerDto.Password);

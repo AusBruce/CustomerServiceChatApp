@@ -7,7 +7,8 @@ Use a fresh checkout and the [isolated Linux x64 fixture](fixture.md). SQL Serve
 Run from the repository root after checking the [prerequisites, licence and safety rules](fixture.md). Prepare local HTTPS first using the instructions below. Use a clean checkout without local settings overrides.
 
 ```sh
-dotnet build API/API.csproj -c Release
+dotnet restore API/API.csproj --locked-mode
+dotnet build API/API.csproj -c Release --no-restore
 python3 scripts/local.py check
 python3 scripts/local.py start
 python3 scripts/local.py ready
@@ -30,7 +31,7 @@ Use one setup process with exclusive access. Failed setup may leave partial writ
 
 The API rejects missing or malformed mandatory connection settings, a missing or short signing key (minimum 64 non-padding characters), and any seed opt-in before serving. It makes read-only checks of migration history and required table columns, including SQL type, string size and nullability. This is a readiness check, not an exhaustive constraint or data-integrity audit. The API never migrates, deletes connection rows or seeds during normal startup. A failed gate returns exit code 1. The helper runs the legacy API with Development diagnostics off and suppresses raw host logs to protect credentials and request data.
 
-`verify` runs the real pre-serving gate twice without binding a port, then requires a sanitised refusal of duplicate setup. It does not replace full SQL restart and row-count tests. For offline configuration, unavailable database, failure and seed paths run `dotnet restore scripts/security/Checks.csproj`, `python3 -B scripts/security/verify.py` and `python3 -B scripts/test_local.py`. Check the image pin, healthy container, Release build, free HTTPS port, certificate paths and local trust before diagnosing a launch failure. Avoid expanded settings, Docker inspection dumps, shell traces and raw exceptions.
+`verify` runs the real pre-serving gate twice without binding a port, then requires a sanitised refusal of duplicate setup. It does not replace full SQL restart and row-count tests. For offline configuration, unavailable database, failure and seed paths run `dotnet restore scripts/security/Checks.csproj --locked-mode`, `python3 -B scripts/security/verify.py` and `python3 -B scripts/test_local.py`. Check the image pin, healthy container, Release build, free HTTPS port, certificate paths and local trust before diagnosing a launch failure. Avoid expanded settings, Docker inspection dumps, shell traces and raw exceptions.
 
 ## Angular HTTPS
 

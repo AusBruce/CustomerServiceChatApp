@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -34,9 +35,8 @@ public sealed class SqlFixture : IAsyncLifetime
 
         var id = "cs" + RandomValue()[..12].ToLowerInvariant();
         var secret = RandomValue();
-        container = new MsSqlBuilder()
+        container = new MsSqlBuilder(Image)
             .WithDockerEndpoint("unix:///var/run/docker.sock")
-            .WithImage(Image)
             .WithImagePullPolicy(image => image?.ID == ImageId ? false :
                 throw new InvalidOperationException("Pre-pull the pinned SQL Server image."))
             .WithHostname(id)
@@ -44,7 +44,10 @@ public sealed class SqlFixture : IAsyncLifetime
             .WithLogger(NullLogger.Instance)
             .WithCreateParameterModifier(p =>
             {
-                foreach (var binding in p.HostConfig.PortBindings["1433/tcp"])
+                var bindings = p.HostConfig?.PortBindings?["1433/tcp"];
+                if (bindings == null || !bindings.Any())
+                    throw new InvalidOperationException("Missing SQL port binding.");
+                foreach (var binding in bindings)
                     binding.HostIP = "127.0.0.1";
             })
             .Build();
@@ -85,7 +88,13 @@ public sealed class SqlFixture : IAsyncLifetime
         }
     }
 
-    internal DataContext Database() => new(new DbContextOptionsBuilder<DataContext>().UseSqlServer(connection).Options);
+    internal DataContext Database(Action? countCommand = null)
+    {
+        var options = new DbContextOptionsBuilder<DataContext>().UseSqlServer(connection);
+        if (countCommand != null)
+            options.LogTo(_ => countCommand(), [RelationalEventId.CommandExecuted]);
+        return new DataContext(options.Options);
+    }
     internal WebApplicationFactory<Program> Host() => new TestHost(connection, key);
 
     public async Task DisposeAsync()

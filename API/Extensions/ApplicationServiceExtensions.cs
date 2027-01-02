@@ -36,7 +36,6 @@ public static class ApplicationServiceExtensions
 
         services.AddScoped<LogUserActivity>();
 
-        services.AddAutoMapper(typeof(AutoMapperProfiles));
          
         services.Configure<CloudinarySettings>(config.GetSection("CloudinarySettings"));
         

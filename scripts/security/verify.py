@@ -116,15 +116,15 @@ def build(root, env):
     # No remote sources, configuration providers from the host or database access.
     (root / "offline.config").write_text("<configuration><packageSources><clear/></packageSources></configuration>")
     project = "scripts/security/Checks.csproj"
-    run("dotnet", "restore", project, "--configfile", "offline.config", cwd=root, env=env)
+    run("dotnet", "restore", project, "--locked-mode", "--configfile", "offline.config", cwd=root, env=env)
     log = run("dotnet", "build", project, "-c", "Release", "--no-restore", cwd=root, env=env)
     print("SEC-010: Release build passed, warning codes", sorted(set(re.findall(rb"warning (\w+\d{4})", log))))
     fixture = root / "fixture"
     fixture.mkdir()
-    output = run("dotnet", "../scripts/security/bin/Release/net8.0/Checks.dll", cwd=fixture, env=env)
+    output = run("dotnet", "../scripts/security/bin/Release/net10.0/Checks.dll", cwd=fixture, env=env)
     require(output.strip() == b"Configuration checks passed.", "unexpected check output")
     # Exercise actual entry points with isolated configuration and no real destination.
-    api = ["dotnet", "../API/bin/Release/net8.0/API.dll"]
+    api = ["dotnet", "../API/bin/Release/net10.0/API.dll"]
     secret = secrets.token_hex(48)
     for supplied in ({}, {"ConnectionStrings__DefaultConnection": secret}):
         result = subprocess.run([*api, "check-schema"], cwd=fixture, env={**env, **supplied}, capture_output=True, timeout=30)

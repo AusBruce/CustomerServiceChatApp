@@ -1,13 +1,11 @@
 using API.Data;
 using API.DTOs;
 using API.Helpers;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace API;
 
-public class LikesRepository(DataContext context, IMapper mapper) : ILikesRepository
+public class LikesRepository(DataContext context) : ILikesRepository
 {
     public void AddLike(UserLike like)
     {
@@ -44,13 +42,13 @@ public class LikesRepository(DataContext context, IMapper mapper) : ILikesReposi
                 query = likes
                     .Where(x => x.SourceUserId == likesParams.UserId)
                     .Select(x => x.TargetUser)
-                    .ProjectTo<MemberDto>(mapper.ConfigurationProvider);
+                    .Select(DtoProjections.Member);
                 break;
             case "likedBy":
                 query = likes
                     .Where(x => x.TargetUserId == likesParams.UserId)
                     .Select(x => x.SourceUser)
-                    .ProjectTo<MemberDto>(mapper.ConfigurationProvider);
+                    .Select(DtoProjections.Member);
                 break;
             default:
                 var likeIds = await GetCurrentUserLikeIds(likesParams.UserId);
@@ -58,7 +56,7 @@ public class LikesRepository(DataContext context, IMapper mapper) : ILikesReposi
                 query = likes
                     .Where(x => x.TargetUserId == likesParams.UserId && likeIds.Contains(x.SourceUserId))
                     .Select(x => x.SourceUser)
-                    .ProjectTo<MemberDto>(mapper.ConfigurationProvider);
+                    .Select(DtoProjections.Member);
                 break;
         }
 
