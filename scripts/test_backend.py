@@ -22,7 +22,7 @@ SUITES = {
 SUITES['CustomerServiceChat.IntegrationTests'] += (
     'SupportModelTests', 'MigrationTests', 'IdentitySchemaTests',
     'ConversationSchemaTests', 'QueryPlanTests', 'MessageSchemaTests',
-    'AccountPolicyTests', 'IdentityProvisioningTests',
+    'AccountPolicyTests', 'IdentityProvisioningTests', 'RegistrationBoundaryTests', 'RegistrationTests',
 )
 
 
@@ -41,6 +41,11 @@ def report_sql_evidence(rows):
     evidence = set()
     for row in rows:
         name = row.get('testName', '').split('(')[0]
+        if '.RegistrationTests.' in name:
+            for output in row.findall('.//{*}StdOut'):
+                for line in (output.text or '').splitlines():
+                    if re.fullmatch(r'RegistrationMedian fresh=[0-9]+ms existing=[0-9]+ms', line.strip()):
+                        print(line.strip())
         if '.MessageSchemaTests.' in name:
             for output in row.findall('.//{*}StdOut'):
                 for line in (output.text or '').splitlines():
@@ -81,8 +86,9 @@ def results(directory, project='API.Tests'):
     print(f'{project}: {len(rows)} discovered, {len(rows)-len(failed)} passed', flush=True)
     local.require(rows and not failed, 'Missing, skipped or failing tests.')
     for suite in SUITES[project]:
-        local.require(any(f'.{suite}.' in r.get('testName', '').split('(')[0] for r in rows),
-                      f'Missing required suite {suite}.')
+        count = sum(f'.{suite}.' in r.get('testName', '').split('(')[0] for r in rows)
+        local.require(count > 0, f'Missing required suite {suite}.')
+        print(f'Suite {suite}: {count} passed')
     if 'QueryPlanTests' in SUITES[project]:
         report_sql_evidence(rows)
     return len(rows)
