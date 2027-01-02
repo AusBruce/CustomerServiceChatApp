@@ -73,6 +73,188 @@ namespace CustomerServiceChat.Sql.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CustomerServiceChat.Sql.Conversations.Conversation", b =>
+                {
+                    b.Property<long>("CaseId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("CaseId"));
+
+                    b.Property<int?>("AgentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<byte>("Category")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<Guid>("CreateId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<DateTime>("CurrentQueuedAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<DateTime?>("FirstAssignedAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<DateTime?>("FirstResponseAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<long>("LastSequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("OrderReference")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OrderReferencePrefix")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComputedColumnSql("CONVERT(nvarchar(100), [OrderReference])", true);
+
+                    b.Property<long>("QueueEpoch")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte?>("Slot")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("CaseId");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique()
+                        .HasFilter("[EndedAt] IS NULL");
+
+                    b.HasIndex("AgentId", "Slot")
+                        .IsUnique()
+                        .HasFilter("[AgentId] IS NOT NULL");
+
+                    b.HasIndex("ClosedAt", "CaseId");
+
+                    b.HasIndex("CreatedAt", "CaseId");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CreatedAt", "CaseId"), new[] { "Status", "Category", "FirstAssignedAt", "FirstResponseAt", "EndedAt" });
+
+                    b.HasIndex("CurrentQueuedAt", "CaseId")
+                        .HasFilter("[Status] = 1");
+
+                    b.HasIndex("CustomerId", "CreateId")
+                        .IsUnique();
+
+                    b.HasIndex("CustomerId", "EndedAt", "CaseId")
+                        .IsDescending(false, true, true);
+
+                    b.HasIndex("OrderReferencePrefix", "CreatedAt", "CaseId");
+
+                    b.HasIndex("AgentId", "Status", "FirstAssignedAt", "CaseId");
+
+                    b.ToTable("Conversation", "support", t =>
+                        {
+                            t.HasCheckConstraint("CK_Case_Category", "[Category] BETWEEN 1 AND 6");
+
+                            t.HasCheckConstraint("CK_Case_Counters", "[LastSequence] >= 0 AND [Revision] >= 0 AND [QueueEpoch] >= 1");
+
+                            t.HasCheckConstraint("CK_Case_Owner", "([Status] = 2 AND [AgentId] IS NOT NULL AND [Slot] IS NOT NULL AND [Slot] BETWEEN 1 AND 3)\nOR ([Status] IN (1,3,4) AND [AgentId] IS NULL AND [Slot] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Case_Terminal", "([Status] IN (1,2) AND [ClosedAt] IS NULL AND [CancelledAt] IS NULL AND [EndedAt] IS NULL)\nOR ([Status] = 3 AND [ClosedAt] IS NOT NULL AND [CancelledAt] IS NULL\n    AND [EndedAt] IS NOT NULL AND [EndedAt] = [ClosedAt])\nOR ([Status] = 4 AND [CancelledAt] IS NOT NULL AND [ClosedAt] IS NULL\n    AND [EndedAt] IS NOT NULL AND [EndedAt] = [CancelledAt])");
+                        });
+                });
+
+            modelBuilder.Entity("CustomerServiceChat.Sql.Conversations.ConversationAssignment", b =>
+                {
+                    b.Property<long>("AssignmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("AssignmentId"));
+
+                    b.Property<DateTime>("AcceptedAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<int>("AgentId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("CaseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte?>("EndReason")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<DateTime?>("FirstReplyAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<byte>("Slot")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("AssignmentId");
+
+                    b.HasAlternateKey("CaseId", "AssignmentId");
+
+                    b.HasIndex("CaseId")
+                        .IsUnique()
+                        .HasFilter("[EndedAt] IS NULL");
+
+                    b.HasIndex("AcceptedAt", "AssignmentId");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("AcceptedAt", "AssignmentId"), new[] { "AgentId", "FirstReplyAt" });
+
+                    b.HasIndex("AgentId", "CaseId");
+
+                    b.HasIndex("AgentId", "EndReason", "EndedAt", "CaseId")
+                        .IsDescending(false, false, true, true);
+
+                    b.ToTable("ConversationAssignment", "support", t =>
+                        {
+                            t.HasCheckConstraint("CK_Assignment_End", "([EndedAt] IS NULL AND [EndReason] IS NULL)\nOR ([EndedAt] IS NOT NULL AND [EndReason] IS NOT NULL\n    AND [EndReason] IN (1,2,3) AND [EndedAt] >= [AcceptedAt])");
+
+                            t.HasCheckConstraint("CK_Assignment_Slot", "[Slot] BETWEEN 1 AND 3");
+                        });
+                });
+
             modelBuilder.Entity("CustomerServiceChat.Sql.Identity.ApplicationUser", b =>
                 {
                     b.Property<int>("Id")
@@ -292,6 +474,35 @@ namespace CustomerServiceChat.Sql.Migrations
                         .WithOne()
                         .HasForeignKey("CustomerServiceChat.Sql.Agents.AgentState", "AgentId", "BusinessRole")
                         .HasPrincipalKey("CustomerServiceChat.Sql.Identity.ApplicationUser", "Id", "BusinessRole")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CustomerServiceChat.Sql.Conversations.Conversation", b =>
+                {
+                    b.HasOne("CustomerServiceChat.Sql.Agents.AgentState", null)
+                        .WithMany()
+                        .HasForeignKey("AgentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CustomerServiceChat.Sql.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CustomerServiceChat.Sql.Conversations.ConversationAssignment", b =>
+                {
+                    b.HasOne("CustomerServiceChat.Sql.Agents.AgentState", null)
+                        .WithMany()
+                        .HasForeignKey("AgentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("CustomerServiceChat.Sql.Conversations.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("CaseId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });

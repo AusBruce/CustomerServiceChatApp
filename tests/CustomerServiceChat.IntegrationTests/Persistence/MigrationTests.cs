@@ -25,7 +25,8 @@ public sealed class MigrationTests(SupportSqlFixture sql)
         var migrations = db.Database.GetMigrations().ToArray();
         string[][] steps =
         [
-            ["AgentState", "ApplicationUser", "UserClaim", "UserLogin", "UserSession", "UserToken"]
+            ["AgentState", "ApplicationUser", "UserClaim", "UserLogin", "UserSession", "UserToken"],
+            ["Conversation", "ConversationAssignment"]
         ];
         Assert.Equal(steps.Length, migrations.Length);
         foreach (var count in Enumerable.Range(1, steps.Length)

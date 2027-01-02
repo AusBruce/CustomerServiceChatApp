@@ -10,6 +10,16 @@ namespace CustomerServiceChat.IntegrationTests.Persistence;
 
 public sealed class SupportModelTests
 {
+    [Theory]
+    [InlineData(50)]
+    [InlineData(2000)]
+    public void Length_counts_graphemes_without_modifying_the_original(int limit)
+    {
+        var value = string.Concat(Enumerable.Repeat("🌏e\u0301", limit / 2));
+        Assert.Equal(value, TextStorage.WithinLimit(value, limit));
+        Assert.Throws<ArgumentException>(() => TextStorage.WithinLimit(value + "!", limit));
+    }
+
     [Fact]
     public void Registration_is_scoped_and_never_uses_the_legacy_setting()
     {

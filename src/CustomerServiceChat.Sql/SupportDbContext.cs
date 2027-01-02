@@ -1,5 +1,6 @@
 using CustomerServiceChat.Sql.Agents;
 using CustomerServiceChat.Sql.Identity;
+using CustomerServiceChat.Sql.Conversations;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -12,6 +13,9 @@ internal sealed class SupportDbContext(DbContextOptions<SupportDbContext> option
 {
     internal DbSet<UserSession> Sessions => Set<UserSession>();
     internal DbSet<AgentState> Agents => Set<AgentState>();
+
+    internal DbSet<Conversation> Conversations => Set<Conversation>();
+    internal DbSet<ConversationAssignment> Assignments => Set<ConversationAssignment>();
 
     internal static void ConfigureSqlServer(DbContextOptionsBuilder options, string? connection) =>
         options.UseSqlServer(connection, sql => sql.UseCompatibilityLevel(160)
@@ -29,6 +33,7 @@ internal sealed class SupportDbContext(DbContextOptions<SupportDbContext> option
         model.HasDefaultSchema("support");
         IdentityMapping.Configure(model);
         AgentMapping.Configure(model);
+        ConversationMapping.Configure(model);
         foreach (var foreignKey in model.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys()))
             foreignKey.DeleteBehavior = DeleteBehavior.NoAction;
     }
