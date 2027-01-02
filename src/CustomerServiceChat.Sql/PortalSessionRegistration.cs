@@ -7,5 +7,5 @@ namespace CustomerServiceChat.Sql;
 public static class PortalSessionRegistration
 {
     public static IServiceCollection AddPortalSessions(this IServiceCollection services) =>
-        services.AddScoped<ISessionValidator, SessionValidator>();
+        services.AddScoped<ISessionValidator, SessionValidator>().AddScoped<IPortalSessions, PortalSessions>();
 }

@@ -107,6 +107,12 @@ internal static class HttpSafety
                     return;
                 }
                 response.Clear();
+                if (exception.GetBaseException() is System.Data.Common.DbException or TimeoutException or
+                    CustomerServiceChat.Modules.Identity.SessionStoreUnavailableException)
+                {
+                    await SafeProblems.Write(context, 503);
+                    return;
+                }
                 int status = exception is BadHttpRequestException { StatusCode: 413 } ? 413 :
                     exception is BadHttpRequestException ? 400 : 500;
                 await SafeProblems.Write(context, status);

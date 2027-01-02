@@ -7,6 +7,7 @@ internal sealed class SessionValidator(SupportDbContext db, TimeProvider clock) 
 {
     public async Task<SessionView?> ValidateAsync(SessionTicket ticket, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(db.Database.GetConnectionString())) throw new SessionStoreUnavailableException();
         var row = await (from session in db.Sessions.AsNoTracking()
                          join user in db.Users on session.UserId equals user.Id
                          where session.SessionId == ticket.SessionId && session.UserId == ticket.UserId
@@ -26,7 +27,8 @@ internal sealed class SessionValidator(SupportDbContext db, TimeProvider clock) 
         var idle = SessionPolicy.IdleEnd(ticket.Role, row.LastActivityAt);
         var maximum = SessionPolicy.AbsoluteEnd(ticket.Role, row.IssuedAt);
         var absolute = row.ExpiresAt < maximum ? row.ExpiresAt : maximum;
-        if (now < row.IssuedAt || now >= ticket.TicketExpiresAt || now >= absolute || now >= idle)
+        if (!SessionPolicy.IsLive(ticket.Role, row.IssuedAt, row.LastActivityAt, row.ExpiresAt, now) ||
+            ticket.TicketExpiresAt > SessionPolicy.TicketEnd(row.IssuedAt) || now >= ticket.TicketExpiresAt)
             return null;
 
         return new SessionView(ticket.UserId, ticket.Role, row.FirstName + " " + row.LastName,

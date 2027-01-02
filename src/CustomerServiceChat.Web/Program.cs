@@ -21,6 +21,7 @@ public sealed class Program
         builder.Services.AddSupportSql(builder.Configuration);
 
         builder.Services.AddAccountProvisioning();
+        builder.Services.AddPortalSessions();
         builder.AddHttpSafety();
         builder.AddPortalSecurity();
         var app = builder.Build();

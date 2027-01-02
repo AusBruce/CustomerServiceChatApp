@@ -42,4 +42,12 @@ public static class SessionPolicy
 
     public static DateTime? IdleEnd(BusinessRole role, DateTime lastActivityAt) =>
         role == BusinessRole.Customer ? null : lastActivityAt.AddMinutes(30);
+
+    // Keep server authority independent from the shorter ticket clock.
+    public static bool IsLive(BusinessRole role, DateTime issuedAt, DateTime lastActivityAt,
+        DateTime expiresAt, DateTime now) =>
+        now >= issuedAt && now < expiresAt && now < AbsoluteEnd(role, issuedAt) &&
+        (IdleEnd(role, lastActivityAt) is not { } idle || now < idle);
 }
+
+public sealed class SessionStoreUnavailableException : Exception;

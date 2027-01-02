@@ -47,6 +47,7 @@ internal static class PortalSecurity
             throw new InvalidOperationException("Cannot load the portal key protection certificate.");
         }
         builder.Services.AddSingleton(_ => new KeyRing(certificate));
+        builder.Services.AddPortalAuthentication();
         builder.Services.AddDataProtection()
             .SetApplicationName("CustomerServiceChat.Portal." + builder.Environment.EnvironmentName)
             .PersistKeysToFileSystem(new DirectoryInfo(directory))
@@ -67,6 +68,11 @@ internal static class PortalSecurity
     internal static void UsePortalSecurity(this WebApplication app)
     {
         bool configured = app.Services.GetService<KeyRing>() != null;
+        if (configured)
+        {
+            app.UseAuthentication();
+            app.UseAuthorization();
+        }
         app.Use(async (context, next) =>
         {
             var request = context.Request;
