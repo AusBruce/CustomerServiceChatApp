@@ -22,8 +22,10 @@ public sealed class Program
 
         builder.Services.AddAccountProvisioning();
         builder.AddHttpSafety();
+        builder.AddPortalSecurity();
         var app = builder.Build();
         app.UseHttpSafety();
+        app.UsePortalSecurity();
         app.MapControllers();
         await app.RunAsync();
         return 0;
