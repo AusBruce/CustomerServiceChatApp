@@ -232,8 +232,6 @@ namespace CustomerServiceChat.Sql.Migrations
 
                     b.HasKey("AssignmentId");
 
-                    b.HasAlternateKey("CaseId", "AssignmentId");
-
                     b.HasIndex("CaseId")
                         .IsUnique()
                         .HasFilter("[EndedAt] IS NULL");
@@ -399,6 +397,68 @@ namespace CustomerServiceChat.Sql.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CustomerServiceChat.Sql.Messaging.Message", b =>
+                {
+                    b.Property<long>("MessageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("MessageId"));
+
+                    b.Property<long?>("AssignmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Body")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("CaseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("ClientMessageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int?>("SenderId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetime2(7)");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("MessageId");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("AssignmentId", "SenderId");
+
+                    b.HasIndex("CaseId", "AssignmentId");
+
+                    b.HasIndex("CaseId", "Sequence")
+                        .IsUnique();
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CaseId", "Sequence"), new[] { "Kind", "SenderId", "AssignmentId" });
+
+                    b.HasIndex("CaseId", "SenderId", "ClientMessageId")
+                        .IsUnique()
+                        .HasFilter("[ClientMessageId] IS NOT NULL");
+
+                    b.ToTable("Message", "support", t =>
+                        {
+                            t.HasTrigger("TR_Message_AppendOnly");
+
+                            t.HasCheckConstraint("CK_Message_Sequence", "[Sequence] > 0");
+
+                            t.HasCheckConstraint("CK_Message_Shape", "([Kind] = 1 AND [SenderId] IS NOT NULL AND [ClientMessageId] IS NOT NULL AND [Body] IS NOT NULL\n    AND DATALENGTH(TRIM(\n        NCHAR(9)+NCHAR(10)+NCHAR(11)+NCHAR(12)+NCHAR(13)+NCHAR(32)+NCHAR(133)+NCHAR(160)+\n        NCHAR(5760)+NCHAR(8192)+NCHAR(8193)+NCHAR(8194)+NCHAR(8195)+NCHAR(8196)+NCHAR(8197)+\n        NCHAR(8198)+NCHAR(8199)+NCHAR(8200)+NCHAR(8201)+NCHAR(8202)+NCHAR(8232)+NCHAR(8233)+\n        NCHAR(8239)+NCHAR(8287)+NCHAR(12288) FROM [Body] COLLATE Latin1_General_100_BIN2)) > 0)\nOR ([SenderId] IS NULL AND [ClientMessageId] IS NULL AND [Body] IS NULL AND\n    (([Kind] IN (2,4,5) AND [AssignmentId] IS NOT NULL) OR\n     ([Kind] = 3 AND [AssignmentId] IS NULL)))");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
                 {
                     b.Property<int>("Id")
@@ -514,6 +574,26 @@ namespace CustomerServiceChat.Sql.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CustomerServiceChat.Sql.Messaging.Message", b =>
+                {
+                    b.HasOne("CustomerServiceChat.Sql.Conversations.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("CustomerServiceChat.Sql.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CustomerServiceChat.Sql.Conversations.ConversationAssignment", null)
+                        .WithMany()
+                        .HasForeignKey("CaseId", "AssignmentId")
+                        .HasPrincipalKey("CaseId", "AssignmentId")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
