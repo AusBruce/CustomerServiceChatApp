@@ -35,6 +35,33 @@ def projects(root):
     return sorted(found)
 
 
+def report_sql_evidence(rows):
+    # Raw TRX, query text, parameter values and plan XML must remain private.
+    evidence = set()
+    for row in rows:
+        name = row.get('testName', '').split('(')[0]
+        if '.MessageSchemaTests.' in name:
+            for output in row.findall('.//{*}StdOut'):
+                for line in (output.text or '').splitlines():
+                    if re.fullmatch(r'SupportConstraint (crossCase|logical|sequence) (547|2601|2627)|'
+                                    r'SupportStream (concurrent|replay|rollback) (1,2|1|empty) head=[012] revision=[012]',
+                                    line.strip()):
+                        print(line.strip())
+        if '.QueryPlanTests.' not in name:
+            continue
+        for output in row.findall('.//{*}StdOut'):
+            for line in (output.text or '').splitlines():
+                match = re.fullmatch(
+                    r'SupportPlan (queue|inbox) ((?:Clustered )?Index (?:Seek|Scan)) '
+                    r'((?:PK|IX|AK)_Conversation(?:Assignment)?_[A-Za-z0-9_]+|PK_Conversation(?:Assignment)?)',
+                    line.strip())
+                if match:
+                    evidence.add(match.groups())
+    local.require({record[0] for record in evidence} == {'queue', 'inbox'}, 'Missing SQL plan evidence.')
+    for record in sorted(evidence):
+        print('SupportPlan', *record)
+
+
 def results(directory, project='API.Tests'):
     path = directory / 'tests.trx'
     local.require(path.is_file(), 'Backend produced no test results.')
@@ -48,6 +75,8 @@ def results(directory, project='API.Tests'):
     for suite in SUITES[project]:
         local.require(any(f'.{suite}.' in r.get('testName', '').split('(')[0] for r in rows),
                       f'Missing required suite {suite}.')
+    if 'QueryPlanTests' in SUITES[project]:
+        report_sql_evidence(rows)
     return len(rows)
 
 
