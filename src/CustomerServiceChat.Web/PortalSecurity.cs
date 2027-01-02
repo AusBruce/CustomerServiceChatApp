@@ -36,7 +36,9 @@ internal static class PortalSecurity
         X509Certificate2 certificate;
         try
         {
-            certificate = X509CertificateLoader.LoadPkcs12FromFile(file, password, X509KeyStorageFlags.EphemeralKeySet);
+            // macOS requires a temporary keychain for PFX import. Do not persist the key or install trust.
+            var import = OperatingSystem.IsMacOS() ? X509KeyStorageFlags.DefaultKeySet : X509KeyStorageFlags.EphemeralKeySet;
+            certificate = X509CertificateLoader.LoadPkcs12FromFile(file, password, import);
             using var rsa = certificate.GetRSAPrivateKey();
             if (rsa == null || rsa.KeySize < 2048) throw new CryptographicException();
         }
