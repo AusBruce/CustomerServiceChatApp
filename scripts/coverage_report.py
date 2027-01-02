@@ -8,16 +8,28 @@ import sys
 from xml.etree import ElementTree as ET
 
 
-def measurements(side):
-    files = defaultdict(dict)
-    if side == 'backend':
-        root = ET.parse('TestResults/coverage.cobertura.xml')
-        for cls in root.findall('.//class'):
-            name = cls.attrib['filename'].replace('\\', '/')
-            name = 'API/' + name.split('API/')[-1]
+def merge_backend(files, report):
+    # Coverlet may emit a path relative to the project, src/ or the checkout.
+    for package in ET.parse(report).findall('.//package'):
+        project = package.attrib['name']
+        prefix = 'API/' if project == 'API' else 'src/' + project + '/'
+        for cls in package.findall('./classes/class'):
+            relative = cls.attrib['filename'].replace('\\', '/')
+            name = prefix + relative.rsplit(project + '/', 1)[-1]
             for line in cls.findall('./lines/line'):
                 number = int(line.attrib['number'])
                 files[name][number] = files[name].get(number, False) or int(line.attrib['hits']) > 0
+
+
+def measurements(side):
+    files = defaultdict(dict)
+    if side == 'backend':
+        from test_backend import SUITES
+        for project in SUITES:
+            merge_backend(files, Path('TestResults', project, 'coverage.cobertura.xml'))
+        for prefix in ('API/', 'src/'):
+            if not any(any(lines.values()) for name, lines in files.items() if name.startswith(prefix)):
+                raise SystemExit('No measured backend execution under ' + prefix)
     else:
         for row in Path('client/coverage/client/lcov.info').read_text().splitlines():
             if row.startswith('SF:'):
@@ -39,14 +51,15 @@ def summary(side, files, base):
     data = [v for lines in files.values() for v in lines.values()]
     if not any(data):
         raise SystemExit('No measured execution')
-    prefix, suffix = ('API/', '.cs') if side == 'backend' else ('client/src/', '.ts')
+    prefixes, suffix = (('API/', 'src/'), '.cs') if side == 'backend' else (('client/src/',), '.ts')
     changed, missing = [], 0
     names = subprocess.check_output(['git', 'diff', '--name-only', '-z', '--no-renames',
-                                     base, 'HEAD', '--', prefix]).decode().split('\0')
+                                     base, 'HEAD', '--', *prefixes]).decode().split('\0')
     for name in names:
         if not name.endswith(suffix) or name.endswith('.spec.ts') or not Path(name).is_file():
             continue
         if name not in files:
+            print('Outside instrumentation:', name)
             missing += 1
             continue
         changed.extend(files[name][n] for n in changes(name, base) if n in files[name])

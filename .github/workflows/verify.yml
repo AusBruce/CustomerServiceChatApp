@@ -106,7 +106,7 @@ jobs:
           python3 scripts/prior_launcher.py setup
           python3 scripts/smoke_api.py --upgrade
           python3 scripts/local.py verify
-      - name: Testcontainers, HTTP, SignalR and cold starts
+      - name: Isolated legacy, architecture, unit and integration suites
         run: python3 -B scripts/test_backend.py
       - name: Report backend coverage
         run: python3 -B scripts/coverage_report.py backend

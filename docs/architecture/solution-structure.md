@@ -68,3 +68,15 @@ Arrows denote permitted calls, not project references. SQL implements the report
 Register module services and validators at the composition root, then SQL adapters, Identity, authorisation, SignalR, telemetry and workers. Scope application services, transaction runner and context per request or worker iteration. Hubs are transient. A singleton registry holds connection handles only. Hosted services create scopes per item and never capture a scoped context. Pass cancellation through I/O up to the commit boundary. Publish committed results with a separate bounded lifetime.
 
 UnitTests → Modules for transition tables and clock cases. IntegrationTests → Web and Sql for WebApplicationFactory, SQL Server Testcontainers and real SignalR clients. ArchitectureTests inspect references and namespaces in all three assemblies. Fail on reverse dependencies, module cycles, foreign table writes outside approved adapters, or transport references in domain code. Review SQL projections against ownership. Angular component and service tests remain in client. See [migration checkpoints](migration-strategy.md).
+
+## CS-023 implementation boundary
+
+[CS-023](https://github.com/AusBruce/CustomerServiceChatApp/issues/37) keeps all eight projects in `DatingApp.sln`. The approved business scope is one retailer. The existing API remains the legacy regression host. The target Web entry point is its eventual replacement. Running the legacy app does not require a second process. No deployment definition is added.
+
+| Assembly | Responsibility | Allowed project references |
+| --- | --- | --- |
+| CustomerServiceChat.Web | One composition root, shared clock, scoped SQL registration. Initially no endpoints. | Modules, Sql |
+| CustomerServiceChat.Modules | Six feature namespaces and their value contracts as mapped above. No storage, framework or HTTP package dependencies. | None |
+| CustomerServiceChat.Sql | Target options from the Support connection name only. No legacy fallback, startup connection, migration or seed. | Modules |
+
+Storage enums reserve zero and use explicit one-based byte codes because the product specifies labels. A unit test freezes their ordering. Reporting and Audit have vocabulary only. The architecture tests check project edges, module calls including a deliberate reverse-call control, and a single target executable. The integration tests resolve two scopes under synthetic configuration and exercise the empty host over HTTPS. See [verification](../regression.md). The ADR statuses are unchanged.

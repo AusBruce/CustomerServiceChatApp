@@ -1,52 +1,84 @@
-"""Run on the isolated x64 Docker host after a locked Release build."""
+"""Run each verified project in isolation on the native Linux Docker host."""
 from pathlib import Path
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 from xml.etree import ElementTree as ET
 
 import local
 
 
-def results(directory):
-    trx = ET.parse(directory / 'tests.trx')
-    rows = trx.findall('.//{*}UnitTestResult')
+# Keep the manifest explicit so removing a project or its defining suite fails CI.
+SUITES = {
+    'API.Tests': ('LegacyContracts',),
+    'CustomerServiceChat.ArchitectureTests': ('BoundaryTests',),
+    'CustomerServiceChat.UnitTests': ('ModuleContractTests',),
+    'CustomerServiceChat.IntegrationTests': ('HostTests',),
+}
+
+
+def projects(root):
+    found = {p.relative_to(root) for p in (root / 'tests').rglob('*.csproj')}
+    expected = {Path('tests', name, name + '.csproj') for name in SUITES}
+    local.require(found == expected, 'Test project manifest differs from tests/.')
+    solution = (root / 'DatingApp.sln').read_text().replace('\\', '/')
+    included = set(re.findall(r'^Project\(.*? = "[^"]+", "([^"]+\.csproj)"', solution, re.M))
+    local.require(all(str(path) in included for path in found), 'Test project missing from solution.')
+    return sorted(found)
+
+
+def results(directory, project='API.Tests'):
+    path = directory / 'tests.trx'
+    local.require(path.is_file(), 'Backend produced no test results.')
+    rows = ET.parse(path).findall('.//{*}UnitTestResult')
     failed = [row for row in rows if row.get('outcome') != 'Passed']
     for row in failed:
         name = row.get('testName', '').split('(')[0]
-        print('Failed or skipped:', name if re.fullmatch(r'API\.Tests\.[\w.]+', name) else 'test')
-    print(f'Backend: {len(rows)} discovered, {len(rows)-len(failed)} passed')
-    if not rows or failed or not any('LegacyContracts.' in row.get('testName', '') for row in rows):
-        sys.exit('Missing, skipped or failing SQL integration tests.')
+        print('Failed or skipped:', name if re.fullmatch(r'(API\.Tests|CustomerServiceChat)\.[\w.]+', name) else 'test')
+    print(f'{project}: {len(rows)} discovered, {len(rows)-len(failed)} passed', flush=True)
+    local.require(rows and not failed, 'Missing, skipped or failing tests.')
+    for suite in SUITES[project]:
+        local.require(any(f'.{suite}.' in r.get('testName', '').split('(')[0] for r in rows),
+                      f'Missing required suite {suite}.')
+    return len(rows)
+
+
+def run_project(path, root):
+    project = path.stem
+    directory = root / project
+    test = subprocess.run(['dotnet', 'test', str(path), '-c', 'Release', '--no-build',
+                           '--logger', 'trx;LogFileName=tests.trx', '--collect', 'XPlat Code Coverage',
+                           '--results-directory', str(directory)], env=local.ENV, capture_output=True)
+    count = results(directory, project)
+    local.require(test.returncode == 0, 'Backend verification process failed.')
+    reports = list(directory.glob('*/coverage.cobertura.xml'))
+    local.require(len(reports) == 1, 'Missing or ambiguous coverage report.')
+    report = ET.parse(reports[0]).getroot()
+    total, covered = int(report.attrib['lines-valid']), int(report.attrib['lines-covered'])
+    local.require(0 <= covered <= total, 'Invalid coverage counts.')
+    if project == 'API.Tests' or project.endswith('IntegrationTests'):
+        local.require(covered > 0, 'Missing host coverage.')
+    print(f'{project} lines: {covered}/{total}')
+    return count, reports[0]
 
 
 def main():
+    paths = projects(Path('.'))
     local.check()
     image = local.COMPOSE.read_text().split('image: ')[1].splitlines()[0]
     local.run('docker', 'pull', image)
     local.require(local.run('docker', 'image', 'inspect', '--format', '{{.Id}}', image) == local.IMAGE_ID,
                   'Unexpected SQL image.')
+    # Raw TRX and host output stay private. Only export coverage after all projects pass.
     with tempfile.TemporaryDirectory() as tmp:
-        directory = Path(tmp)
-        # Keep test-host output and detailed failures private. Export only coverage.
-        test = subprocess.run(['dotnet', 'test', 'DatingApp.sln', '-c', 'Release', '--no-build',
-                               '--logger', 'trx;LogFileName=tests.trx', '--collect', 'XPlat Code Coverage',
-                               '--results-directory', tmp], env=local.ENV, capture_output=True)
-        if not (directory / 'tests.trx').is_file():
-            sys.exit('Backend produced no test results.')
-        results(directory)
-        if test.returncode:
-            sys.exit('Backend verification process failed.')
-        report, = directory.glob('*/coverage.cobertura.xml')
-        counts = ET.parse(report).getroot().attrib
-        covered, total = int(counts['lines-covered']), int(counts['lines-valid'])
-        local.require(0 < covered <= total, 'Missing backend line data.')
-        print(f'Backend lines: {covered}/{total} ({covered/total:.2%})')
-        target = Path('TestResults')
-        target.mkdir(exist_ok=True)
-        shutil.copyfile(report, target / 'coverage.cobertura.xml')
+        runs = [run_project(path, Path(tmp)) for path in paths]
+        count = sum(n for n, _ in runs)
+        print(f'Backend: {count} discovered, {count} passed')
+        for path, (_, report) in zip(paths, runs):
+            target = Path('TestResults', path.stem)
+            target.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(report, target / 'coverage.cobertura.xml')
 
 
 if __name__ == '__main__':
