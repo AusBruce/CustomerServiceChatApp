@@ -10,7 +10,8 @@ public static class ProvisioningRegistration
     {
         services.AddSingleton<ILookupNormalizer, UpperInvariantLookupNormalizer>();
         services.AddScoped<IPasswordHasher<ApplicationUser>, PasswordHasher<ApplicationUser>>();
-        return services.AddScoped<AccountProvisioning>();
+        services.AddScoped<AccountProvisioning>();
+        return services.AddScoped<ICustomerRegistration, CustomerRegistration>();
     }
 }
 

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from coverage_report import merge_backend, summary
+from coverage_report import application_totals, merge_backend, summary
 from test_backend import projects, results, run_project, SUITES
 
 
@@ -19,6 +19,24 @@ class BackendReports(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+
+    def test_migration_execution_cannot_substitute_for_target_code(self):
+        reports = {'API/Program.cs': {1: True}, 'API/Data/Migrations/Initial.cs': {1: True},
+                   'src/CustomerServiceChat.Sql/Migrations/SupportDbContextModelSnapshot.cs': {1: True},
+                   'src/CustomerServiceChat.Web/Program.cs': {1: False}}
+        self.assertRaises(SystemExit, application_totals, reports)
+        reports['src/CustomerServiceChat.Web/Program.cs'][2] = True
+        self.assertEqual(application_totals(reports), 'Backend excluding EF migrations: API/ 1/1, src/ 1/2')
+
+    def test_no_required_suite_can_be_lost_among_passing_cases(self):
+        for project, names in SUITES.items():
+            for omitted in names:
+                with self.subTest(project=project, suite=omitted), redirect_stdout(io.StringIO()):
+                    rows = ''.join(f'<UnitTestResult testName="{project}.{name}.Check" outcome="Passed">'
+                                   f'{self.plans}</UnitTestResult>' for name in names if name != omitted)
+                    rows += f'<UnitTestResult testName="Other.Check(value: .{omitted}.)" outcome="Passed"/>'
+                    (self.root / 'tests.trx').write_text(f'<TestRun>{rows}</TestRun>')
+                    self.assertRaises(SystemExit, results, self.root, project)
 
     def test_manifest_detects_unbuilt_and_unlisted_projects(self):
         for name in SUITES:
