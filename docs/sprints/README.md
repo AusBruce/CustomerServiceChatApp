@@ -10,7 +10,7 @@ Follow the [owner amendment](../../CONTRIBUTING.md) for concurrent work, groupin
 | --- | --- |
 | Understand the goal, scope and evidence | [Sprint 1 plan](sprint-01/plan.md) and [tracking](sprint-01/tracking.md) |
 | Select work or handle a blocker | [Planning and conditional look-ahead](sprint-planning.md) and [delivery workflow](delivery-workflow.md) |
-| Resume engineering work | [Phase 1 recovery](phase-1.md#reconciled-delivery--1-january-2027) and [Phase 2](phase-2.md) |
+| Resume engineering work | [Phase 1 recovery](phase-1.md#reconciled-delivery--1-january-2027), [Phase 2](phase-2.md) and [Phase 3](phase-3.md) |
 | Assess progress | [Metrics](metrics.md) and [release roadmap](release-roadmap.md) |
 | Check GitHub against the approved scope | [Verification evidence and commands](github-project-verification.md) |
 | Review outcomes when the period ends | [Review](sprint-01/review.md) and [retrospective](sprint-01/retrospective.md) |
