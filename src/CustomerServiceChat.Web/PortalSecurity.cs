@@ -36,7 +36,9 @@ internal static class PortalSecurity
         X509Certificate2 certificate;
         try
         {
-            certificate = X509CertificateLoader.LoadPkcs12FromFile(file, password, X509KeyStorageFlags.EphemeralKeySet);
+            // macOS requires a temporary keychain for PFX import. Do not persist the key or install trust.
+            var import = OperatingSystem.IsMacOS() ? X509KeyStorageFlags.DefaultKeySet : X509KeyStorageFlags.EphemeralKeySet;
+            certificate = X509CertificateLoader.LoadPkcs12FromFile(file, password, import);
             using var rsa = certificate.GetRSAPrivateKey();
             if (rsa == null || rsa.KeySize < 2048) throw new CryptographicException();
         }
@@ -45,6 +47,7 @@ internal static class PortalSecurity
             throw new InvalidOperationException("Cannot load the portal key protection certificate.");
         }
         builder.Services.AddSingleton(_ => new KeyRing(certificate));
+        builder.Services.AddPortalAuthentication();
         builder.Services.AddDataProtection()
             .SetApplicationName("CustomerServiceChat.Portal." + builder.Environment.EnvironmentName)
             .PersistKeysToFileSystem(new DirectoryInfo(directory))
@@ -65,6 +68,11 @@ internal static class PortalSecurity
     internal static void UsePortalSecurity(this WebApplication app)
     {
         bool configured = app.Services.GetService<KeyRing>() != null;
+        if (configured)
+        {
+            app.UseAuthentication();
+            app.UseAuthorization();
+        }
         app.Use(async (context, next) =>
         {
             var request = context.Request;

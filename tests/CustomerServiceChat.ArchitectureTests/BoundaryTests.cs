@@ -103,7 +103,9 @@ public class BoundaryTests
             {
                 var symbol = model.GetSymbolInfo(node).Symbol;
                 if (symbol == null || symbol is INamespaceSymbol) continue;
-                var source = model.GetEnclosingSymbol(node.SpanStart)?.ContainingNamespace;
+                // For positional parameters Roslyn can return the declaring namespace itself.
+                var enclosing = model.GetEnclosingSymbol(node.SpanStart);
+                var source = enclosing as INamespaceSymbol ?? enclosing?.ContainingNamespace;
                 if (source == null || source.IsGlobalNamespace) continue;
                 var from = Owner(source.ToDisplayString());
                 var ns = symbol.ContainingNamespace?.ToDisplayString();
@@ -113,6 +115,17 @@ public class BoundaryTests
                     yield return $"{from} cannot depend on {to}";
             }
         }
+    }
+
+    [Fact]
+    public void PositionalRecordParametersRespectTheDeclaringModulesEdges()
+    {
+        var sample = CSharpSyntaxTree.ParseText("""
+            namespace CustomerServiceChat.Modules.Identity { internal enum Role { Agent } }
+            namespace CustomerServiceChat.Modules.Conversations { internal record Granted(Identity.Role Role); }
+            namespace CustomerServiceChat.Modules.Messaging { internal record Denied(Identity.Role Role); }
+            """);
+        Assert.Equal("Messaging cannot depend on Identity", Assert.Single(Violations([sample])));
     }
 
     [Fact]

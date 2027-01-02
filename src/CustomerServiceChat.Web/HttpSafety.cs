@@ -107,6 +107,11 @@ internal static class HttpSafety
                     return;
                 }
                 response.Clear();
+                if (IsStoreFailure(exception))
+                {
+                    await SafeProblems.Write(context, 503);
+                    return;
+                }
                 int status = exception is BadHttpRequestException { StatusCode: 413 } ? 413 :
                     exception is BadHttpRequestException ? 400 : 500;
                 await SafeProblems.Write(context, status);
@@ -126,6 +131,16 @@ internal static class HttpSafety
         app.UseStatusCodePages(status =>
             SafeProblems.Write(status.HttpContext, status.HttpContext.Response.StatusCode));
         app.UseRateLimiter();
+    }
+
+    private static bool IsStoreFailure(Exception exception)
+    {
+        // A database provider can wrap a transport error. The innermost cause alone loses that context.
+        for (Exception? cause = exception; cause != null; cause = cause.InnerException)
+            if (cause is System.Data.Common.DbException or TimeoutException or
+                CustomerServiceChat.Modules.Identity.SessionStoreUnavailableException)
+                return true;
+        return false;
     }
 
     private static string Route(HttpContext context) =>
