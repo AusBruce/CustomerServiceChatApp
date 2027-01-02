@@ -14,7 +14,7 @@ SUITES = {
     'API.Tests': ('LegacyContracts',),
     'CustomerServiceChat.ArchitectureTests': ('BoundaryTests',),
     'CustomerServiceChat.UnitTests': ('ModuleContractTests',),
-    'CustomerServiceChat.IntegrationTests': ('HostTests',),
+    'CustomerServiceChat.IntegrationTests': ('HostTests', 'HttpSafetyTests'),
 }
 
 
