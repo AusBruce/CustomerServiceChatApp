@@ -48,10 +48,17 @@
 | CS-020 | In Progress | In Review | 2027-01-01T23:30:46+11:00 · [PR #126](https://github.com/AusBruce/CustomerServiceChatApp/pull/126) against main. Provisional on CS-019. Owner review required. |
 | CS-021 | In Progress | In Review | 2027-01-01T23:30:47+11:00 · [PR #126](https://github.com/AusBruce/CustomerServiceChatApp/pull/126) against main. Provisional on CS-020. Owner review required. |
 | CS-022 | In Progress | In Review | 2027-01-01T23:30:47+11:00 · [PR #126](https://github.com/AusBruce/CustomerServiceChatApp/pull/126) against main. Provisional on CS-021. Owner review required. |
+| CS-016 | In Review | Done | 2027-01-02T14:18:15+11:00 · [PR #125](https://github.com/AusBruce/CustomerServiceChatApp/pull/125) merged into main 173512595a7c33ff7b94a65d4e0bee0ae229105d. .NET 10 and legacy SQL history, denial paths and populated upgrade. |
+| CS-017 | In Review | Done | 2027-01-02T14:18:18+11:00 · [PR #125](https://github.com/AusBruce/CustomerServiceChatApp/pull/125) merged into main 173512595a7c33ff7b94a65d4e0bee0ae229105d. Explicit DTOs, query counts and three AutoMapper-free locks. |
+| CS-018 | In Review | Done | 2027-01-02T14:18:21+11:00 · [PR #126](https://github.com/AusBruce/CustomerServiceChatApp/pull/126) merged into main 0a9e67a90717747d74f656be8b8f84d967d3a268. Angular 18 upload and form checkpoint 253740e. |
+| CS-019 | In Review | Done | 2027-01-02T14:18:25+11:00 · [PR #126](https://github.com/AusBruce/CustomerServiceChatApp/pull/126) merged into main 0a9e67a90717747d74f656be8b8f84d967d3a268. Angular 19 routing and standalone checkpoint 79dc5a7. |
+| CS-020 | In Review | Done | 2027-01-02T14:18:28+11:00 · [PR #126](https://github.com/AusBruce/CustomerServiceChatApp/pull/126) merged into main 0a9e67a90717747d74f656be8b8f84d967d3a268. Angular 20 production manifest and navigation checkpoint 6b46ba5. |
+| CS-021 | In Review | Done | 2027-01-02T14:18:31+11:00 · [PR #126](https://github.com/AusBruce/CustomerServiceChatApp/pull/126) merged into main 0a9e67a90717747d74f656be8b8f84d967d3a268. Angular 21 forms and interceptor checkpoint dc1d07f. |
+| CS-022 | In Review | Done | 2027-01-02T14:18:34+11:00 · [PR #126](https://github.com/AusBruce/CustomerServiceChatApp/pull/126) merged into main 0a9e67a90717747d74f656be8b8f84d967d3a268. Angular 22 peer, browser and compressed bundle checks through d8e23ff. |
 
 ## Recovery
 
-The owner merged [#123](https://github.com/AusBruce/CustomerServiceChatApp/pull/123) at `62ac9afe`. Both branches incorporated the merged prerequisite. Their application trees match the previously verified checkpoints. Both upgrades require manual approval. Never merge temporary verification branches.
+The owner merged [#123](https://github.com/AusBruce/CustomerServiceChatApp/pull/123) at `62ac9afe`. Both branches incorporated the merged prerequisite. Their application trees match the previously verified checkpoints. The owner approved and merged both upgrades. Never merge temporary verification branches.
 
 | Track | Saved branch and evidence |
 | --- | --- |
@@ -60,10 +67,10 @@ The owner merged [#123](https://github.com/AusBruce/CustomerServiceChatApp/pull/
 
 The first [combined run](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53131924773) stopped before SQL test discovery. The [diagnostic run](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53132711016) isolated the failure to the desktop message socket. Chrome denied loopback WebSockets on an in-memory page. SignalR could still deliver over Server-Sent Events. Granting the disposable origin local network permission enabled actual WebSocket frame checks at 390 and 1366 pixels. At 390 pixels a separate card layout correction kept the Interests tab reachable. The [combined rehearsal](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53133320835) at `f9ab525` passed all three jobs, including two Chrome clients exchanging WebSocket messages and reloading persisted history. This verification branch must stay separate from both PRs.
 
-The seven Issues represent 23 points, all withheld. Accept each ticket only after its own prerequisites and verified merge.
-
 ## Handover · 2 January 2027
 
 The owner merged [#125](https://github.com/AusBruce/CustomerServiceChatApp/pull/125) at `173512595a7c33ff7b94a65d4e0bee0ae229105d` at 11:59:06 Melbourne time. Its tree matches the reviewed `834a196`. [#126](https://github.com/AusBruce/CustomerServiceChatApp/pull/126) incorporated that main by merge at `d8e23ff`. Independent delta review and [all three jobs](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53229994068) passed, including 15 backend and 14 browser tests. Backend lines 1887/2283 and frontend 258/525.
 
-Await owner merge of #126, verify both tracks on main, then reconcile the seven Issues in dependency order. The group holds 23 points pending that acceptance. Preserve the 24 already accepted, including the original seven in Sprint 1. See the [Phase 3 forecast](phase-3.md).
+The owner merged #126 at `0a9e67a90717747d74f656be8b8f84d967d3a268` at 14:04:20 Melbourne time. All 371 tracked files match the tested head. All 204 API and client files match the earlier two-browser rehearsal. The [backend run](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53139359534) also exercised a populated upgrade and retained SqlInitial. See [backend contracts](../regression.md) and [client checkpoints](../client-verification.md) for per-ticket evidence.
+
+All seven Issues closed in dependency order. The times above record Project confirmation in Melbourne. CS-016 contributes five points and CS-017 through CS-022 three each. The 23 accepted points bring the cumulative total to **47** including 24 from Phase 1. The original Sprint 1 commitment remains seven. The [Phase 3 forecast](phase-3.md) contributes no accepted points.

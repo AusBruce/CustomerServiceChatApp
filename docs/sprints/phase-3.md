@@ -28,10 +28,14 @@
 
 | Work | Saved revision and evidence |
 | --- | --- |
-| CS-023 | `refactor/CS-023-modular-monolith-foundation` at `47dd0cc`. [All three jobs](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53230399121) passed, including 15 legacy, 3 architecture, 2 host, 1 unit and 4 browser tests on the current main base. |
+| CS-023 | `refactor/CS-023-modular-monolith-foundation` at `47dd0cc`. [All three jobs](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53230399121) passed, including 15 legacy, 3 architecture, 2 host, 1 unit and 4 browser tests on the earlier Angular 17 base. |
 | CS-024 through CS-026 | `feature/CS-024-CS-026-support-persistence` at `ffb8019`. [ERD and checkpoints](https://github.com/AusBruce/CustomerServiceChatApp/blob/ffb8019c3a249ba548f604f3e8e6967729351304/docs/support-persistence.md). The final delta from `8c73e73` corrects optional relationships in the diagram only. |
 | CS-027 | `feature/CS-027-http-security-and-problem-details` at `c89df52`. [HTTP limits](https://github.com/AusBruce/CustomerServiceChatApp/blob/c89df5299f17f087d456c9671e8fb9f7530d68de/docs/http-safety.md). Independent local run passed 24 host and HTTP tests. |
 
 [Combined rehearsal](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53231442012) at `1f6620d` included #126, #127 and both provisional tracks. All three jobs passed. The 64 backend tests included disposable SQL migration, concurrency and rollback checks. All 14 Chrome tests passed. Independent review verified the retained plan and stream evidence. Never merge the rehearsal branch.
 
-After owner approval and merge of #126, verify main and reconcile Phase 2. Refresh #127 and repeat affected checks before manual approval. After #127 lands, incorporate main separately into the persistence and HTTP branches, retain all suite gates, and rerun verification on two direct PRs. Require independent review and manual owner merge. Reconcile each Issue in dependency order.
+## Refresh after Phase 2 acceptance
+
+All three branches now include the owner-merged Phase 2 tree `0a9e67a`. The [architecture checks](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53241133257) cover `ef5b697`. The [provisional Linux checks](https://github.com/AusBruce/CustomerServiceChatApp/actions/runs/53241222932) at `e798b60` combine persistence `8e654f4` and HTTP `8d268f1` on that foundation. Independent delta review confirmed preservation of the source, migrations, tests, lockfiles and Angular 22 verification. The earlier provisional transitions remain historical. CS-023 is in review. The other four tickets remain blocked on its merge.
+
+After #127 lands, incorporate main separately into the persistence and HTTP branches, retain all suite gates, and rerun verification on two direct PRs. Require independent review and manual owner merge. Reconcile each Issue in dependency order.
