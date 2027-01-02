@@ -10,12 +10,12 @@ erDiagram
     ApplicationUser ||--o{ UserSession : has
     ApplicationUser ||--o| AgentState : "UserId and Agent role"
     ApplicationUser ||--o{ Conversation : CustomerId
-    AgentState o|--o{ Conversation : current
+    AgentState |o--o{ Conversation : current
     AgentState ||--o{ ConversationAssignment : serves
     Conversation ||--o{ ConversationAssignment : records
     Conversation ||--o{ Message : orders
-    ApplicationUser o|--o{ Message : SenderId
-    ConversationAssignment o|--o{ Message : "CaseId and AssignmentId"
+    ApplicationUser |o--o{ Message : SenderId
+    ConversationAssignment |o--o{ Message : "CaseId and AssignmentId"
 ```
 
 All foreign keys use NO ACTION. Timestamps use UTC datetime2(7) with the standard Identity lockout offset retained. The adapter rejects non-UTC DateTime writes. Sessions, agent state, cases and intervals have rowversion tokens.
