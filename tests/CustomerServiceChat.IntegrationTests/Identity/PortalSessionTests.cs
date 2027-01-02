@@ -218,6 +218,36 @@ public sealed class PortalSessionTests(SupportSqlFixture sql) : IDisposable
         using var logout = await client.Send("logout", Unauthorized, new { });
     }
 
+    private sealed class OfflineProvider() : System.Data.Common.DbException(
+        "synthetic-provider-detail", new IOException("synthetic-transport-detail"));
+
+    private sealed class OfflineValidator : ISessionValidator
+    {
+        public Task<SessionView?> ValidateAsync(SessionTicket ticket, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("synthetic-store-detail", new OfflineProvider());
+    }
+
+    [Fact]
+    public async Task ProtectedSessionFailsClosedWhenProviderWrapsATransportFailure()
+    {
+        using var host = NewHost();
+        using var client = new PortalBrowser(host);
+        var user = await Insert(host, BusinessRole.Customer);
+        using var login = await SignIn(client, user);
+        using var offline = new PortalHost(keys, clock, configure: services =>
+            services.AddSingleton<ISessionValidator>(new OfflineValidator()));
+        using var replay = new PortalBrowser(offline);
+        foreach (var pair in client.Cookies) replay.Cookies.Add(pair.Key, pair.Value);
+        using var failure = await replay.Send("session", ServiceUnavailable);
+        var body = await failure.Content.ReadAsStringAsync();
+        Assert.Empty(PortalBrowser.SetCookies(failure));
+        Assert.DoesNotContain("synthetic-", body);
+        Assert.DoesNotContain(user.Email!, body);
+        Assert.DoesNotContain(offline.Logs.Entries, entry => entry.Contains("synthetic-") ||
+            entry.Contains(user.Email!) || client.Cookies.Values.Any(entry.Contains));
+        using var restored = await client.Send("session", OK);
+    }
+
     [Fact]
     public async Task ProtectedCookiesSurviveRestartAndLogoutRevokesOnlyOneSession()
     {

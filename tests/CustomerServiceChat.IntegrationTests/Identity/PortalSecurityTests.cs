@@ -19,7 +19,7 @@ internal sealed class PortalClock : TimeProvider
 }
 
 internal sealed class PortalHost(PortalKeys? keys, PortalClock clock, string? connection = null,
-    string environment = "Production") : WebApplicationFactory<Program>
+    string environment = "Production", Action<IServiceCollection>? configure = null) : WebApplicationFactory<Program>
 {
     internal const string PublicOrigin = "https://public.example.invalid";
     internal readonly Capture Logs = new();
@@ -30,7 +30,11 @@ internal sealed class PortalHost(PortalKeys? keys, PortalClock clock, string? co
         host.UseSetting("HttpSafety:AllowedOrigins:0", PublicOrigin);
         host.UseSetting("ConnectionStrings:Support", connection ?? "");
         keys?.Configure(host);
-        host.ConfigureServices(services => services.AddSingleton<TimeProvider>(clock));
+        host.ConfigureServices(services =>
+        {
+            services.AddSingleton<TimeProvider>(clock);
+            configure?.Invoke(services);
+        });
         host.ConfigureLogging(logging =>
             logging.ClearProviders().SetMinimumLevel(LogLevel.Trace).AddProvider(Logs));
     }
