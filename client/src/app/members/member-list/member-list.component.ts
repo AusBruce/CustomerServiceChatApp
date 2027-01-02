@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MembersService } from '../../_services/members.service';
 import { Member } from '../../_models/member';
 import { MemberCardComponent } from "../member-card/member-card.component";
@@ -12,9 +12,9 @@ import { UserParams } from '../../_models/userParams';
 
 @Component({
   selector: 'app-member-list',
-  standalone: true,
   imports: [MemberCardComponent, PaginationModule, FormsModule, ButtonsModule],
   templateUrl: './member-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './member-list.component.css'
 })
 export class MemberListComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Member } from '../../_models/member';
@@ -15,13 +15,14 @@ import { HubConnectionState } from '@microsoft/signalr';
 
 @Component({
     selector: 'app-member-detail',
-    standalone: true,
     templateUrl: './member-detail.component.html',
     styleUrl: './member-detail.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TabsModule, GalleryModule, TimeagoModule, DatePipe, MemberMessagesComponent]
 })
 export class MemberDetailComponent implements OnInit, OnDestroy {
   @ViewChild('memberTabs', {static: true}) memberTabs?: TabsetComponent;
+  private destroyRef = inject(DestroyRef);
   private messageService = inject(MessageService);
   private accountService = inject(AccountService);
   presenceService = inject(PresenceService);
@@ -48,7 +49,9 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
 
     this.route.queryParams.subscribe({
       next: params => {
-        params['tab'] && this.selectTab(params['tab'])
+        // Register the requested tab before ngx-bootstrap activates its default tab.
+        const tab = params['tab'];
+        if (tab) queueMicrotask(() => this.selectTab(tab));
       }
     })
   }
@@ -58,8 +61,8 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
 
 
   selectTab(heading: string) {
-    if (this.memberTabs) {
-      const messageTab = this.memberTabs.tabs.find(x => x.heading === heading);
+    if (this.memberTabs && !this.destroyRef.destroyed) {
+      const messageTab = this.memberTabs.tabs.find(x => x.heading() === heading);
       if (messageTab) messageTab.active = true;
     }
   }
@@ -67,7 +70,7 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
   onRouteParamsChange() {
     const user = this.accountService.currentUser();
     if (!user) return;
-    if (this.messageService.hubConnection?.state === HubConnectionState.Connected && this.activeTab?.heading === 'Messages') {
+    if (this.messageService.hubConnection?.state === HubConnectionState.Connected && this.activeTab?.heading() === 'Messages') {
       this.messageService.hubConnection.stop().then(() => {
         this.messageService.createHubConnection(user, this.member.userName);
       })
@@ -78,10 +81,10 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
     this.activeTab = data;
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: {tab: this.activeTab.heading},
+      queryParams: {tab: this.activeTab.heading()},
       queryParamsHandling: 'merge'
     })
-    if (this.activeTab.heading === 'Messages' && this.member) {
+    if (this.activeTab.heading() === 'Messages' && this.member) {
       const user = this.accountService.currentUser();
       if (!user) return;
       this.messageService.createHubConnection(user, this.member.userName);
