@@ -2,7 +2,10 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using CustomerServiceChat.IntegrationTests.Persistence;
+using CustomerServiceChat.Modules.Conversations;
 using CustomerServiceChat.Modules.Identity;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using CustomerServiceChat.Sql.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -216,6 +219,58 @@ public sealed class PortalSessionTests(SupportSqlFixture sql) : IDisposable
         }
         using var rejected = await client.Send("session", Unauthorized);
         using var logout = await client.Send("logout", Unauthorized, new { });
+    }
+
+    // Observe the host's authenticated feature without introducing a test route or accepting client claims.
+    private sealed class SessionObserver : IStartupFilter
+    {
+        public SessionTicket? Ticket { get; private set; }
+
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use(async (context, run) =>
+            {
+                context.Response.OnStarting(() =>
+                {
+                    Ticket = context.Features.Get<LoginGrant>()?.Ticket;
+                    return Task.CompletedTask;
+                });
+                await run(context);
+            });
+            next(app);
+        };
+    }
+
+    [Fact]
+    public async Task RegistrationRequiresLoginAndLogoutEndsPreviouslyGrantedConversationAccess()
+    {
+        var observer = new SessionObserver();
+        using var host = new PortalHost(keys, clock, sql.ConnectionString, configure: services =>
+            services.AddSingleton<IStartupFilter>(observer));
+        using var browser = new PortalBrowser(host);
+        using var bootstrap = await browser.Bootstrap();
+        var email = Guid.NewGuid().ToString("N") + "@example.invalid";
+        using var registration = await browser.Send("register", Accepted, new
+        {
+            firstName = "Synthetic", lastName = "Customer", email, password, confirmation = password
+        });
+        using var anonymous = await browser.Send("session", Unauthorized);
+        Assert.Null(observer.Ticket);
+        using var login = await browser.Send("login/customer", OK, new { email = email.ToUpperInvariant(), password });
+        using var authenticated = await browser.Send("session", OK);
+        var ticket = Assert.IsType<SessionTicket>(observer.Ticket);
+        Assert.Equal(BusinessRole.Customer, ticket.Role);
+
+        await using var db = sql.Open();
+        var owner = await db.Users.SingleAsync(u => u.Email == email);
+        var row = CaseRows.Waiting(owner.Id, clock.Now.UtcDateTime);
+        db.Add(row);
+        await db.SaveChangesAsync();
+        using var scope = host.Services.CreateScope();
+        var access = scope.ServiceProvider.GetRequiredService<IConversationAccess>();
+        Assert.True(await access.AuthorizeAsync(ticket, row.CaseId, ConversationOperation.Read));
+        using var logout = await browser.Send("logout", NoContent, new { });
+        Assert.False(await access.AuthorizeAsync(ticket, row.CaseId, ConversationOperation.Read));
     }
 
     private sealed class OfflineProvider() : System.Data.Common.DbException(
