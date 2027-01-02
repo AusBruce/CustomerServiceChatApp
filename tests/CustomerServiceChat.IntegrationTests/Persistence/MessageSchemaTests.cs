@@ -5,13 +5,14 @@ using CustomerServiceChat.Sql.Messaging;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using Xunit.Abstractions;
 using static CustomerServiceChat.IntegrationTests.Persistence.AppendHarness;
 using static CustomerServiceChat.IntegrationTests.Persistence.CaseRows;
 
 namespace CustomerServiceChat.IntegrationTests.Persistence;
 
 [Collection(nameof(SupportSqlFixture))]
-public sealed class MessageSchemaTests(SupportSqlFixture sql)
+public sealed class MessageSchemaTests(SupportSqlFixture sql, ITestOutputHelper output)
 {
     private static Message Post(long caseId, int? sender, Guid? logical, string? body, long sequence = 1,
         long? assignment = null, MessageKind kind = MessageKind.Human) => new()
@@ -60,7 +61,7 @@ public sealed class MessageSchemaTests(SupportSqlFixture sql)
         var a = await sql.InsertActive(one);
         var b = await sql.InsertActive(two);
         var logical = Guid.NewGuid();
-        await sql.Reject(Post(one.CaseId, agent, logical, "other case", assignment: b.AssignmentId), 547);
+        var crossCase = await sql.Reject(Post(one.CaseId, agent, logical, "other case", assignment: b.AssignmentId), 547);
         await using (var db = sql.Open())
         {
             db.AddRange(Post(one.CaseId, agent, logical, "first", 1, a.AssignmentId),
@@ -68,13 +69,16 @@ public sealed class MessageSchemaTests(SupportSqlFixture sql)
                 Post(two.CaseId, agent, logical, "first", 1, b.AssignmentId));
             await db.SaveChangesAsync();
         }
-        await sql.Reject(Post(one.CaseId, agent, logical, "duplicate", 3, a.AssignmentId), 2601, 2627);
-        await sql.Reject(Post(one.CaseId, agent, Guid.NewGuid(), "duplicate", 2, a.AssignmentId), 2601, 2627);
+        var logicalError = await sql.Reject(Post(one.CaseId, agent, logical, "duplicate", 3, a.AssignmentId), 2601, 2627);
+        var sequence = await sql.Reject(Post(one.CaseId, agent, Guid.NewGuid(), "duplicate", 2, a.AssignmentId), 2601, 2627);
         await using var check = sql.Open();
         Assert.Equal(3, await check.Messages.CountAsync(m => m.ClientMessageId == logical));
         var contents = await check.Messages.Where(m => m.CaseId == one.CaseId)
             .OrderBy(m => m.Sequence).Select(m => m.Body).ToListAsync();
         Assert.Equal(["first", "second"], contents);
+        output.WriteLine($"SupportConstraint crossCase {crossCase}");
+        output.WriteLine($"SupportConstraint logical {logicalError}");
+        output.WriteLine($"SupportConstraint sequence {sequence}");
     }
 
     [Fact]
@@ -137,6 +141,7 @@ public sealed class MessageSchemaTests(SupportSqlFixture sql)
         Assert.Null(head.FirstResponseAt);
         Assert.Null((await check.Assignments.SingleAsync(a => a.CaseId == row.CaseId)).FirstReplyAt);
         Assert.False(await check.Messages.AnyAsync(m => m.CaseId == row.CaseId));
+        output.WriteLine($"SupportStream rollback empty head={head.LastSequence} revision={head.Revision}");
     }
 
     [Theory]
@@ -176,5 +181,8 @@ public sealed class MessageSchemaTests(SupportSqlFixture sql)
         Assert.Equal(ids.Distinct().Order(), messages.Select(m => m.MessageId).Order());
         Assert.Equal(replay ? new long[] { 1 } : [1, 2], messages.Select(m => m.Sequence));
         Assert.Null(head.FirstResponseAt);
+        var scenario = replay ? "replay" : "concurrent";
+        var ordered = string.Join(",", messages.Select(m => m.Sequence));
+        output.WriteLine($"SupportStream {scenario} {ordered} head={head.LastSequence} revision={head.Revision}");
     }
 }

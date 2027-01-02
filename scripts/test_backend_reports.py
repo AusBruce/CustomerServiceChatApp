@@ -12,6 +12,9 @@ from test_backend import projects, results, run_project, SUITES
 
 
 class BackendReports(unittest.TestCase):
+    plans = ('<Output><StdOut>SupportPlan queue Index Scan IX_Conversation_CurrentQueuedAt_CaseId\n'
+             'SupportPlan inbox Clustered Index Seek PK_ConversationAssignment</StdOut></Output>')
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -37,13 +40,30 @@ class BackendReports(unittest.TestCase):
             with self.subTest(project=project), redirect_stdout(io.StringIO()):
                 for names, outcome in [((), 'Passed'), (('Other',), 'Passed'),
                                        (suites, 'NotExecuted'), (suites, 'Failed'), (suites, 'Passed')]:
-                    rows = ''.join(f'<UnitTestResult testName="{project}.{name}.Check" outcome="{outcome}"/>'
+                    rows = ''.join(f'<UnitTestResult testName="{project}.{name}.Check" outcome="{outcome}">{self.plans}</UnitTestResult>'
                                    for name in names)
                     (self.root / 'tests.trx').write_text(f'<TestRun>{rows}</TestRun>')
                     if names == suites and outcome == 'Passed':
                         self.assertEqual(results(self.root, project), len(suites))
                     else:
                         self.assertRaises(SystemExit, results, self.root, project)
+
+    def test_only_safe_plans_from_the_correct_suite_are_published(self):
+        project = 'CustomerServiceChat.IntegrationTests'
+        for payload in ('', self.plans.replace('inbox', 'queue'), self.plans):
+            rows = ''.join(
+                f'<UnitTestResult testName="{project}.{name}.Check" outcome="Passed">'
+                f'{payload if name == "QueryPlanTests" else self.plans}'
+                '<Output><StdOut>SupportPlan inbox Index Seek IX_Conversation_X unsafe</StdOut></Output>'
+                '</UnitTestResult>' for name in SUITES[project])
+            (self.root / 'tests.trx').write_text(f'<TestRun>{rows}</TestRun>')
+            with redirect_stdout(io.StringIO()) as captured:
+                if payload == self.plans:
+                    results(self.root, project)
+                    self.assertEqual(captured.getvalue().count('SupportPlan '), 2)
+                else:
+                    self.assertRaises(SystemExit, results, self.root, project)
+                self.assertNotIn('unsafe', captured.getvalue())
 
     @patch('test_backend.subprocess.run', return_value=CompletedProcess([], 0))
     def test_reports_do_not_collide_or_accept_missing_coverage(self, _run):
@@ -52,7 +72,7 @@ class BackendReports(unittest.TestCase):
             project = path.stem
             folder = self.root / project
             folder.mkdir()
-            rows = ''.join(f'<UnitTestResult testName="{project}.{name}.Check" outcome="Passed"/>'
+            rows = ''.join(f'<UnitTestResult testName="{project}.{name}.Check" outcome="Passed">{self.plans}</UnitTestResult>'
                            for name in SUITES[project])
             (folder / 'tests.trx').write_text(f'<TestRun>{rows}</TestRun>')
             with redirect_stdout(io.StringIO()):
