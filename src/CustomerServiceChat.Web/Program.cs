@@ -10,7 +10,10 @@ public sealed class Program
         AddSupportModules(builder.Services);
         builder.Services.AddSupportSql(builder.Configuration);
 
+        builder.AddHttpSafety();
         var app = builder.Build();
+        app.UseHttpSafety();
+        app.MapControllers();
         app.Run();
     }
 
