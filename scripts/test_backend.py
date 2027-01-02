@@ -76,13 +76,6 @@ def results(directory, project='API.Tests'):
     failed = [row for row in rows if row.get('outcome') != 'Passed']
     for row in failed:
         name = row.get('testName', '').split('(')[0]
-        # Rehearsal diagnostics stay allowlisted. Do not expose raw exception messages.
-        trace = row.findtext('.//{*}StackTrace') or ''
-        frames = re.findall(r'/(\w+Tests?\.cs):line (\d+)', trace)
-        print('Test frame:', frames[:2])
-        message = row.findtext('.//{*}Message') or ''
-        types = re.findall(r'\b(?:Sql|InvalidOperation|DbUpdate|HttpRequest|Argument|Xunit|Equal|True|False|Cryptographic|Timeout|IOException|Json|NullReference|TaskCanceled)Exception\b', message)
-        print('Exception categories:', sorted(set(types)))
         print('Failed or skipped:', name if re.fullmatch(r'(API\.Tests|CustomerServiceChat)\.[\w.]+', name) else 'test')
     print(f'{project}: {len(rows)} discovered, {len(rows)-len(failed)} passed', flush=True)
     local.require(rows and not failed, 'Missing, skipped or failing tests.')

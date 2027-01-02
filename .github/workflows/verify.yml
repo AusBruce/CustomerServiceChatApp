@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  BASE_SHA: 0890fc5975397d30e9132af013d2a1bf791dcb83
+  BASE_SHA: 32d7d90871c1d1c083af184c2638c86402f1e8e2
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   NG_CLI_ANALYTICS: 'false'
 
@@ -112,7 +112,7 @@ jobs:
       - name: Report backend coverage
         run: |
           python3 -B scripts/coverage_report.py backend
-          BASE_SHA=1d670540636113e0bc682a79f5066c8be5ea4c62 python3 -B scripts/coverage_report.py backend
+          BASE_SHA=64f04324ff7c445bfa974cc8f8ece4d49a57d887 python3 -B scripts/coverage_report.py backend
 
   frontend:
     needs: repository
