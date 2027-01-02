@@ -80,16 +80,17 @@
 
 </div>
 
-@if(memberService.paginatedResult()?.pagination) {
+@let pagination = memberService.paginatedResult()?.pagination;
+@if (pagination) {
 
 
     <div class="d-flex justify-content-center">
         <pagination 
         [boundaryLinks]="true" 
-        [totalItems]="memberService.paginatedResult()?.pagination!.totalItems" 
-        [itemsPerPage]="memberService.paginatedResult()?.pagination!.itemsPerPage" 
+        [totalItems]="pagination.totalItems"
+        [itemsPerPage]="pagination.itemsPerPage"
         (pageChanged)="pageChanged($event)"
-        [(ngModel)]="memberService.paginatedResult()?.pagination!.currentPage"
+        [(ngModel)]="pagination.currentPage"
         [maxSize]="10"
         previousText="&lsaquo;"
          nextText="&rsaquo;" 

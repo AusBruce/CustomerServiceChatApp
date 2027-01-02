@@ -1,12 +1,11 @@
-import { NgIf } from '@angular/common';
-import { Component, Self, input } from '@angular/core';
+import { Component, Self, input, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { BsDatepickerConfig, BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 @Component({
   selector: 'app-date-picker',
-  standalone: true,
-  imports: [BsDatepickerModule, NgIf, ReactiveFormsModule],
+  imports: [BsDatepickerModule, ReactiveFormsModule],
   templateUrl: './date-picker.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './date-picker.component.css'
 })
 

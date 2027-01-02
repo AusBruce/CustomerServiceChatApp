@@ -24,14 +24,15 @@
 </div>
 
 
-@if (likesService.paginatedResult()?.pagination) {
+@let pagination = likesService.paginatedResult()?.pagination;
+@if (pagination) {
     <div class="d-flex justify-content-center">
         <pagination 
             [boundaryLinks]="true" 
-            [totalItems]="likesService.paginatedResult()?.pagination!.totalItems"
-            [itemsPerPage]="likesService.paginatedResult()?.pagination!.itemsPerPage"
+            [totalItems]="pagination.totalItems"
+            [itemsPerPage]="pagination.itemsPerPage"
             (pageChanged)="pageChanged($event)"
-            [(ngModel)]="likesService.paginatedResult()?.pagination!.currentPage"
+            [(ngModel)]="pagination.currentPage"
             [maxSize]="10"
             previousText="&lsaquo;" 
             nextText="&rsaquo;" 
