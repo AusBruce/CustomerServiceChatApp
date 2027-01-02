@@ -65,6 +65,7 @@ jobs:
           dotnet restore scripts/security/Checks.csproj --locked-mode
           dotnet tool restore
           dotnet ef migrations has-pending-model-changes --project API --configuration Release --no-build
+          dotnet ef migrations has-pending-model-changes --project src/CustomerServiceChat.Sql --configuration Release --no-build
           dotnet list DatingApp.sln package --vulnerable --include-transitive --no-restore
           python3 -B scripts/security/verify.py
       - name: Rehearse local SQL setup on native x64
