@@ -22,7 +22,7 @@ SUITES = {
 SUITES['CustomerServiceChat.IntegrationTests'] += (
     'SupportModelTests', 'MigrationTests', 'IdentitySchemaTests',
     'ConversationSchemaTests', 'QueryPlanTests', 'MessageSchemaTests',
-    'AccountPolicyTests', 'IdentityProvisioningTests',
+    'AccountPolicyTests', 'IdentityProvisioningTests', 'RegistrationBoundaryTests', 'RegistrationTests',
 )
 
 
