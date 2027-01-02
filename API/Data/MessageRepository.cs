@@ -3,13 +3,11 @@ using API.DTOs;
 using API.Entities;
 using API.Helpers;
 using API.Interfaces;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace API;
 
-public class MessageRepository(DataContext context, IMapper mapper) : IMessageRepository
+public class MessageRepository(DataContext context) : IMessageRepository
 {
     public void AddGroup(Group group)
     {
@@ -67,7 +65,7 @@ public class MessageRepository(DataContext context, IMapper mapper) : IMessageRe
                 && x.RecipientDeleted == false)
         };
 
-        var messages = query.ProjectTo<MessageDto>(mapper.ConfigurationProvider);
+        var messages = query.Select(DtoProjections.Message);
 
         return await PagedList<MessageDto>.CreateAsync(messages, messageParams.PageNumber, 
             messageParams.PageSize);
@@ -97,7 +95,7 @@ public class MessageRepository(DataContext context, IMapper mapper) : IMessageRe
 
         }
 
-        return await query.ProjectTo<MessageDto>(mapper.ConfigurationProvider).ToListAsync();
+        return await query.Select(DtoProjections.Message).ToListAsync();
     }
 
     public void RemoveConnection(Connection connection)

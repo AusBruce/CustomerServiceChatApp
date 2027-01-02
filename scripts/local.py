@@ -40,8 +40,8 @@ def check():
     require(run("docker", "info", "--format", "{{.OSType}}/{{.Architecture}}") == "linux/x86_64",
             "Expected a native Linux x86-64 Docker engine.")
     run("docker", "compose", "version")
-    require("Microsoft.AspNetCore.App 8." in run("dotnet", "--list-runtimes"), "Install ASP.NET Core 8.")
-    print("Local x64 engine, Compose and ASP.NET Core 8 detected. SDK", run("dotnet", "--version"))
+    require("Microsoft.AspNetCore.App 10." in run("dotnet", "--list-runtimes"), "Install ASP.NET Core 10.")
+    print("Local x64 engine, Compose and ASP.NET Core 10 detected. SDK", run("dotnet", "--version"))
 
 
 def create():
@@ -80,7 +80,7 @@ def database(action, state, info):
     require(1024 <= port <= 65535 and port != 1433, "Invalid loopback port.")
     require(re.fullmatch("[a-f0-9]{64}Zz2!", state["app"]) and re.fullmatch("[a-f0-9]{96}", state["key"]),
             "Invalid private fixture settings.")
-    api = ["dotnet", "bin/Release/net8.0/API.dll"]
+    api = ["dotnet", "bin/Release/net10.0/API.dll"]
     require((ROOT / "API" / api[1]).is_file(), "Run dotnet build API/API.csproj -c Release first.")
     connection = (f"Server=127.0.0.1,{port};Database=CS_Test_{state['marker']};User ID=cs_app;"
                   f"Password={state['app']};Encrypt=True;TrustServerCertificate=True;Connect Timeout=10")

@@ -2,13 +2,13 @@ using API.DTOs;
 using API.Entities;
 using API.Extensions;
 using API.Interfaces;
-using AutoMapper;
+using API.Helpers;
 using Microsoft.AspNetCore.SignalR;
 
 namespace API.SignalR;
 
 public class MessageHub(IUnitOfWork unitOfWork, 
-    IMapper mapper, IHubContext<PresenceHub> presenceHub) : Hub
+    IHubContext<PresenceHub> presenceHub) : Hub
 {
     public override async Task OnConnectedAsync()
     {
@@ -81,7 +81,7 @@ public class MessageHub(IUnitOfWork unitOfWork,
 
         if (await unitOfWork.Complete()) 
         {
-            await Clients.Group(groupName).SendAsync("NewMessage", mapper.Map<MessageDto>(message));
+            await Clients.Group(groupName).SendAsync("NewMessage", DtoProjections.ToMessage(message));
         }
     }
 

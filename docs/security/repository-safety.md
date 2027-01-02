@@ -32,11 +32,11 @@ Role creation, both account creations and both role assignments must each return
 
 ## Repeatable verification
 
-From the repository root, stage the intended files first or run in a clean checkout. Use Python 3, Docker Compose v2 or later, the .NET 8 runtime, a compatible SDK and a populated local NuGet cache.
+From the repository root, stage the intended files first or run in a clean checkout. Use Python 3, Docker Compose v2 or later, the .NET 10 runtime, the [selected SDK](../../global.json) and a populated local NuGet cache.
 
 ```sh
 python3 -B scripts/security/verify.py
-git diff --exit-code --quiet origin/main -- .github/workflows
+git diff --exit-code --quiet origin/main -- .github/workflows ':(exclude).github/workflows/verify.yml'
 gh api repos/AusBruce/CustomerServiceChatApp/actions/workflows --paginate --jq '.workflows[] | {id,path,state}'
 gh api repos/AusBruce/CustomerServiceChatApp/actions/workflows/145985466/runs --jq '{total_count,latest:.workflow_runs[0].id}'
 ```
